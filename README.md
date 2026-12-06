@@ -63,9 +63,9 @@ UFAL_PPGI_BUCK_PI_DISCRETO/
 
 | Integrante | Papel(éis) | Entregáveis Principais | Status / Foco Atual |
 | :--- | :--- | :--- | :--- |
-| **Roberto** | Coordenação, Modelagem e Projeto Analítico | `README.md` / `README.pdf`, `Models/Buck.tse`, `Analysis/buck.ipynb` | Finalizar ajustes v2 do `Buck.tse` (`R_L=0.30 Ω`, `Ts=40 us`, P2 só carga, `C Function`), exportar CSVs P1/P2 e conduzir checkpoints. |
-| **Matheus** | Painel SCADA (co-autoria) + Apoio à Verificação | `Models/Buck_scada.cus`, apoio em `docs/solutions/*` | Atualizar o painel `Buck_scada.cus` (displays `I_L`/`I_out`, botão de carga independente, presets `P1_Duty_Step` e `P2_Load_Step`, macros comentadas) e apoiar Manoel na verificação. |
-| **Rangel** | Redação — Prática 1 | `docs/Lab_Manual_Buck_P1_Student.{docx,pdf}` | Redigir o Manual do Aluno da P1 (4–8 páginas, 10 seções obrigatórias, sem respostas, lacunas `___`). |
+| **Roberto** | Coordenação, Modelagem, Painel SCADA (co-autoria) e Projeto Analítico | `README.md` / `README.pdf`, `Models/Buck.tse`, `Models/Buck_scada.cus`, `Analysis/buck.ipynb` | Modelo `Buck.tse`, painel `Buck_scada.cus` e validação dos 8 casos em Virtual HIL (erro $\le 0.59\%$) concluídos; apresentar checkpoint S2, apoiar a equipe na S3 e preparar `README.pdf`. |
+| **Matheus** | Painel SCADA (co-autoria), Apoio à Modelagem P1 e Verificação | `Models/Buck_scada.cus`, apoio em `docs/solutions/*` | Painel SCADA ; revisar layout/capturas no HIL SCADA e apoiar Manoel na verificação dos manuais e preenchimento dos gabaritos. |
+| **Rangel** | Redação — Prática 1 | `docs/Lab_Manual_Buck_P1_Student.{docx,pdf}` | Redigir o Manual do Aluno da P1 (4–8 páginas, 10 seções obrigatórias, sem respostas, lacunas `___`), usando os resultados já validados em `Analysis/buck.ipynb`. |
 | **Pedro** | Redação — Prática 2 | `docs/Lab_Manual_Buck_P2_Student.{docx,pdf}` | Redigir o Manual do Aluno da P2 (4–8 páginas, 10 seções obrigatórias, edição de `Kp`/`Ki` no `C Function`, apenas degrau de carga, lacunas `___`). |
 | **Manoel** | Verificação & Gabaritos (P1 e P2) | `docs/solutions/Lab_Manual_Buck_P1_Solution.{docx,pdf}` e `P2_Solution.{docx,pdf}` | Executar os rascunhos de Rangel e Pedro como aluno no `Buck.tse`/`Buck_scada.cus` (com apoio de Matheus), preencher cálculos/tabelas/capturas/erros comuns e listar divergências. |
 
@@ -73,8 +73,8 @@ UFAL_PPGI_BUCK_PI_DISCRETO/
 
 ```mermaid
 flowchart TD
-    S2A["Roberto: Buck.tse (R_L=0.30, Ts=40us, PI em C) + buck.ipynb"] --> S2B["Matheus: Buck_scada.cus (Presets P1/P2 + Displays)"]
-    S2A --> S2C["Roberto + Matheus: Ensaios P1 (4 casos) e P2 (4 casos) | Erro <= 5%"]
+    S2A["Roberto: Buck.tse (R_L=0.30, Ts=40us, PI em C) + buck.ipynb"] --> S2B["Roberto + Matheus: Buck_scada.cus (Displays + 3 Presets)"]
+    S2A --> S2C["Validação Virtual HIL: 4 casos P1 e 4 casos P2 (Erro <= 0.59%)"]
     S2B --> S2C
     S2C -->|"Checkpoint Semana 2"| S3A["Rangel: Manual P1 (Student)"]
     S2C -->|"Checkpoint Semana 2"| S3B["Pedro: Manual P2 (Student)"]
@@ -89,26 +89,21 @@ flowchart TD
 
 ## 5. Guia Prático por Integrante (O que Fazer Agora)
 
-### Roberto (Modelagem + Projeto Analítico + Coordenação)
-1. Aplicar no `Models/Buck.tse` (Typhoon HIL Schematic Editor) o roteiro documentado na Seção 7 de `Analysis/buck.ipynb`:
-   * Unificar taxas de execução em `Ts = Tsw = 40e-6` (`25 kHz`) em `V_out`, entradas SCADA, chaves e `PI_Controller` (removendo os blocos `Rate Transition` redundantes).
-   * Incluir resistor `R_L` (`0.30 Ω`) em série com `L`, parametrizar `Buck1.carrier_freq = fsw` e `ESR = R_esr`.
-   * Renomear sinais para `I_L` (antes `I_x`) e `duty_ref` (antes `k_aplicado`), removendo comentários residuais do template.
-   * Desacoplar estímulos: `trigger_duty` (`duty_init = 0.4167`, `duty_step = 0.5000`) atua **somente em P1**; na **P2**, `V_ref` fica fixo em `5.0 V` e somente `trigger_load` atua na carga.
-   * Atualizar o bloco `PI_Controller` (`core/C function`) com 3 entradas (`ref`, `feedback`, `enable = control_mode`) usando o código C da Seção 7 de `Analysis/buck.ipynb` (Backward Euler, anti-windup *clamping* e *bumpless transfer*).
-2. Rodar os 4 casos de P1 e 4 casos de P2 em Virtual HIL, salvar os CSVs em `Analysis/data/` e atualizar `R_L_csv = R_L` + `USAR_PLANTA_IDENTIFICADA_CSV = True` em `Analysis/buck.ipynb` para confirmar erro $\le 5\%$.
+### Roberto (Coordenação + Modelagem + Painel SCADA + Projeto Analítico)
+* **Concluído na Semana 2:**
+  * `Models/Buck.tse` unificado (P1 Malha Aberta + P2 Malha Fechada com `PI Controller` em C, `R_L = 0.30 Ω`, `Ts = 40 us`, sinais `V_out`, `V_ref`, `I_L`, `I_out`, `duty_ref`, `load_step`).
+  * `Models/Buck_scada.cus` atualizado em conjunto com Matheus (seletor P1/P2, entradas com faixas/unidades, 6 displays digitais, LEDs, macros comentadas e 3 presets: `P1_Duty_Step`, `P2_Load_Step` e `P2_Load_Relief`).
+  * 8 CSVs exportados do Virtual HIL em `Analysis/data/` e validados integralmente em `Analysis/buck.ipynb` (**erro relativo máximo de `0.59%`**, muito abaixo da meta de `5%`).
+* **Próximas ações (Semanas 3 e 4):**
+  * Validar o Checkpoint da Semana 2 com o professor e apoiar Rangel, Pedro, Manoel e Matheus em dúvidas técnicas do modelo/notebook.
+  * Produzir o `README.pdf` (1 página, em inglês), coordenar o teste cego, conferir o checklist da Seção 7 e empacotar o `.zip` final.
 
-### Matheus (Painel SCADA + Apoio à Verificação)
-1. Atualizar `Models/Buck_scada.cus` (mantendo tudo dentro de uma tela **1920 × 1080**):
-   * **Seletor P1/P2 (`control_mode`):** `0 = P1 - Malha Aberta`, `1 = P2 - Malha Fechada` (com macro comentada que reseta `trigger_duty` e `trigger_load` na troca de modo).
-   * **Entradas rotuladas com unidade e faixa:**
-     * P1: `duty_init` (`0.4167 p.u.`, faixa `0.0–0.95`), `duty_step` (`0.5000 p.u.`, faixa `0.0–0.95`), botão `Degrau de Duty` (`trigger_duty`) + LED.
-     * P2: `V_ref` (`5.0 V`, faixa `1.0–10.0 V`, fixo durante ensaios de carga).
-     * Carga (P1 e P2): botão `Degrau de Carga (5 Ω ↔ 2.5 Ω)` (`trigger_load`) + LED.
-   * **Displays digitais:** `V_out` [V], `V_ref` [V], `I_L` [A], `I_out` [A], `duty_ref` [p.u.].
-   * **`Capture/Scope` com 2 Presets:** `P1_Duty_Step` (trigger em `duty_ref`, threshold `0.45`, 20 ms, 1 MSPS) e `P2_Load_Step` (trigger em `load_step`, threshold `0.5`, 20 ms, 1 MSPS).
-   * Comentar todas as macros Python dos widgets.
-2. Na Semana 3, apoiar Manoel na execução dos manuais e na coleta das capturas de tela limpas dos gabaritos.
+### Matheus (Painel SCADA em co-autoria + Apoio à Verificação & Gabaritos)
+* **Concluído na Semana 2 (em conjunto com Roberto):**
+  * Apoio à modelagem P1 e construção/atualização do painel `Models/Buck_scada.cus` (layout `752 × 416` dentro de `1920 × 1080`, 6 displays digitais, controles independentes de duty e carga e 3 presets no `Capture/Scope`).
+* **Próximas ações (Semanas 3 e 4):**
+  * Validar a usabilidade do painel `Models/Buck_scada.cus` durante os ensaios da Semana 3 e ajustar rótulos/idioma quando ocorrer a tradução para inglês.
+  * Apoiar **Manoel** na execução dos rascunhos de Rangel e Pedro, na coleta das capturas de tela limpas do HIL SCADA/`Capture/Scope` e no preenchimento dos Gabaritos (`P1_Solution` e `P2_Solution`).
 
 ### Rangel (Redação — Manual do Aluno P1: `Lab_Manual_Buck_P1_Student`)
 * **Pode iniciar imediatamente** as Seções 1, 2, 3, 4, 5, 9 e 10 usando as equações numeradas (Eq. 1–9) e a Tabela de Especificação já prontas em `Analysis/buck.ipynb`!
@@ -120,9 +115,9 @@ flowchart TD
   5. **System specification:** tabela (Parâmetro | Símbolo | Valor | Unidade) idêntica a `buck.ipynb`.
   6. **Procedure:** Parte A (modelo/modo P1), Parte B (painel SCADA) e Parte C com os **4 casos**:
      * **P1.1:** Regime permanente nominal ($k=0.4167, R=5.0\,\Omega$).
-     * **P1.2:** Degrau de razão cíclica ($k: 0.4167 \to 0.5000$, $R=5.0\,\Omega$) + exportação do CSV para P2.
-     * **P1.3:** Degrau de carga ($R: 5.0 \to 2.5\,\Omega$, $k=0.4167$).
-     * **P1.4:** Alívio de carga ($R: 2.5 \to 5.0\,\Omega$, $k=0.4167$).
+     * **P1.2:** Degrau de razão cíclica ($k: 0.4167 \to 0.5000$, $R=5.0\,\Omega$, preset `P1_Duty_Step`) + exportação do CSV para P2.
+     * **P1.3:** Degrau de carga ($R: 5.0 \to 2.5\,\Omega$, $k=0.4167$, preset `P2_Load_Step`).
+     * **P1.4:** Alívio de carga ($R: 2.5 \to 5.0\,\Omega$, $k=0.4167$, preset `P2_Load_Relief`).
   7. **Data table:** valores analíticos, simulados, erro absoluto e erro relativo — **com lacunas `___` (sem respostas!)**.
   8. **Post-lab questions:** 3 a 5 perguntas de interpretação (ex.: impacto de $R_L$, erro estacionário na P1.3, margem MCC).
   9. **Report to submit and rubric:** entregáveis do aluno e rubrica somando **100 pontos**.
@@ -135,8 +130,8 @@ flowchart TD
   * **Pre-lab (Seção 3):** deve conectar explicitamente os resultados da **P1** (CSV do Caso P1.2 → identificação caixa-cinza de $K$, $\zeta$, $\omega_n$ e discretização $G_{vk}(z)$ em $T_s = 40\,\mu\text{s}$).
   * **Theory (Seção 4):** discretização do PI por *Backward Euler* (Eq. 11–12), margens de estabilidade ($PM$, $GM$) frente à ressonância $LC$, saturação e anti-windup por *clamping*.
   * **Procedure (Seção 6):**
-    * Parte A: abrir o bloco `PI_Controller` (`C Function`) no `Models/Buck.tse`, inspecionar o código C, configurar `Kp`/`Ki` e recompilar; selecionar modo `P2 - Malha Fechada` com $V_{\text{ref}} = 5.0\,\text{V}$ fixo.
-    * Parte B: configurar o painel SCADA e o preset `P2_Load_Step` do `Capture/Scope`.
+    * Parte A: abrir o bloco `PI Controller` (`C Function`) no `Models/Buck.tse`, inspecionar o código C, configurar `Kp`/`Ki` e recompilar; selecionar modo `P2 - Malha Fechada` com $V_{\text{ref}} = 5.0\,\text{V}$ fixo.
+    * Parte B: configurar o painel SCADA e os presets `P2_Load_Step` (degrau $5 \to 2.5\,\Omega$) e `P2_Load_Relief` (alívio $2.5 \to 5\,\Omega$) do `Capture/Scope`.
     * Parte C (**4 casos — apenas degrau de carga, sem degrau de duty!**):
       * **P2.1 (Nominal):** $K_p = 0.040$, $K_i = 60.0$ — degrau $5.0 \to 2.5\,\Omega$ (comparar diretamente com P1.3).
       * **P2.2 (Alívio):** $K_p = 0.040$, $K_i = 60.0$ — retorno $2.5 \to 5.0\,\Omega$.
@@ -162,8 +157,8 @@ flowchart TD
 | Semana | Foco | Atividades Principais | Checkpoint com o Professor | Status |
 | :--- | :--- | :--- | :--- | :---: |
 | **Semana 1** | Ambiente, tema e papéis | Instalação do Typhoon HIL, aprovação do tema **Buck com PI Discreto**, definição dos papéis, estrutura do Git e cálculos analíticos iniciais. | Proposta aprovada, papéis definidos e coluna "analítico" preenchida. | Concluída |
-| **Semana 2** | Modelo, painel e validação HIL | Atualizar `Buck.tse` (`R_L=0.30 Ω`, `Ts=40 us`, P1/P2 separados, PI em C), atualizar `Buck_scada.cus`, rodar os 4 casos de P1 e 4 casos de P2, preencher coluna "simulado" em `buck.ipynb`. | **Erro entre analítico e simulado $\le 5\%$** (ou desvio explicado). | **Em andamento** |
-| **Semana 3** | Manuais, gabaritos e tradução | Rangel (P1) e Pedro (P2) redigem manuais (PT → EN); Manoel + Matheus executam rascunhos, preenchem gabaritos e listam divergências; Roberto prepara `README.pdf` (1 pág. em inglês). | Pacote completo em rascunho + lista de divergências. | Pendente |
+| **Semana 2** | Modelo, painel e validação HIL | `Buck.tse` (`R_L=0.30 Ω`, `Ts=40 us`, P1/P2 separados, PI em C), `Buck_scada.cus`, 8 casos em Virtual HIL e validação completa em `buck.ipynb` (**erro máx. `0.59%`**). | **Erro entre analítico e simulado $\le 5\%$** (atingido: `0.59%`). | Concluída |
+| **Semana 3** | Manuais, gabaritos e tradução | Rangel (P1) e Pedro (P2) redigem manuais (PT → EN); Manoel + Matheus executam rascunhos, preenchem gabaritos e listam divergências; Roberto prepara `README.pdf` (1 pág. em inglês). | Pacote completo em rascunho + lista de divergências. | **Próxima etapa** |
 | **Semana 4** | Teste cego, ajustes e entrega | Teste cego por pessoa externa ($\le 2\text{ h}$/prática), correção de divergências, revisão de inglês, teste em PC limpo, fechamento do checklist, entrega `.zip` e apresentação de 10 min (todos). | Pacote final (`.zip`) e termos de autorização assinados. | Pendente |
 
 ---
