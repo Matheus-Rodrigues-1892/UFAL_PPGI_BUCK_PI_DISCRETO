@@ -14,12 +14,13 @@ Thumbs.db
 # Typhoon HIL temporary files
 *.tse.bak
 *.cus.bak
-
-Models/buck_new Target files/
+Models/*Target files/
+Models/* Target files/
 
 # IDE
 .vscode/
 .idea/
 
 # Generated analysis outputs
+/Analysis/Results/
 /Analysis/output_buck/

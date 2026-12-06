@@ -1,4 +1,4 @@
-# Bibliotecas utilizadas pelo notebook buck_p1.ipynb
+# Bibliotecas utilizadas pelo notebook Analysis/buck.ipynb
 numpy
 pandas
 matplotlib
