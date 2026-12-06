@@ -79,78 +79,6 @@ model "Buck" {
     }
 
     component Subsystem Root {
-        component "core/Sum" Sum1 {
-            signs = "+-"
-        }
-        [
-            position = 7884, 7768
-        ]
-
-        component "core/Sum" Sum2 {
-        }
-        [
-            position = 8156, 7752
-        ]
-
-        component "core/SCADA Input" Reference {
-            addr = "1427111940"
-            def_value = "55"
-            execution_rate = "Ts"
-            max = "100"
-            min = "0"
-            unit = ""
-        }
-        [
-            position = 7668, 7728
-        ]
-
-        component "core/Gain" P {
-            gain = "P"
-        }
-        [
-            position = 8012, 7744
-        ]
-
-        component "core/Gain" I {
-        }
-        [
-            position = 7988, 7808
-        ]
-
-        component "core/Integrator" Integrator {
-            show_reset = "level"
-        }
-        [
-            position = 8060, 7816
-        ]
-
-        component "core/Limit" Limit {
-            lower_limit = "0"
-            upper_limit = "1.0"
-        }
-        [
-            position = 8236, 7752
-        ]
-
-        component "core/SCADA Input" "PWM Enable" {
-            addr = "1427111936"
-            def_value = "1"
-            execution_rate = "Ts"
-            max = "1"
-            min = "0"
-            unit = ""
-        }
-        [
-            position = 7676, 7872
-        ]
-
-        component "core/Logical operator" not {
-            operator = "NOT"
-        }
-        [
-            position = 7884, 7872
-        ]
-
         component "core/Voltage Source" V_in {
             init_const_value = "Vs"
             param_set = ""
@@ -506,18 +434,6 @@ if (enable < 0.5) {
             position = 8072, 8192
         ]
 
-        tag From4 {
-            value = "vout"
-            scope = global
-            kind = sp
-            direction = out
-        }
-        [
-            position = 7772, 7784
-            hide_name = True
-            size = 60, 20
-        ]
-
         tag From2 {
             value = "reference"
             scope = global
@@ -562,11 +478,6 @@ if (enable < 0.5) {
         [
             position = 9496, 8292
             size = 60, 20
-        ]
-
-        junction Junction16 sp
-        [
-            position = 7948, 7768
         ]
 
         junction Junction39 pe
@@ -624,23 +535,6 @@ if (enable < 0.5) {
             position = 8712, 7976
         ]
 
-        connect I.out Integrator.in as Connection10
-        connect I.in Junction16 as Connection11
-        connect Junction16 P.in as Connection20
-        [
-            breakpoints = 7948, 7768; 7948, 7744
-        ]
-        connect Limit.in Sum2.out as Connection30
-        connect P.out Sum2.in as Connection34
-        connect Sum1.out Junction16 as Connection37
-        connect Sum1.in Reference.out as Connection38
-        [
-            breakpoints = 7844, 7728; 7700, 7728
-        ]
-        connect Sum2.in1 Integrator.out as Connection39
-        connect not.out Integrator.reset as Connection47
-        connect Sum1.in1 From4 as Connection82
-        connect not.in "PWM Enable.out" as Connection83
         connect V_in.p_node I_in.p_node as Connection105
         connect L.p_node Junction39 as Connection142
         connect Junction39 VL.p_node as Connection143
@@ -731,31 +625,6 @@ if (enable < 0.5) {
         connect trigger_load.out Junction68 as Connection417
     }
 
-    logically_deleted {
-        "Sum1"
-        "Sum2"
-        "Reference"
-        "P"
-        "I"
-        "Integrator"
-        "Limit"
-        "PWM Enable"
-        "not"
-        "From4"
-        "Junction16"
-        "Connection10"
-        "Connection11"
-        "Connection20"
-        "Connection30"
-        "Connection34"
-        "Connection37"
-        "Connection38"
-        "Connection39"
-        "Connection47"
-        "Connection82"
-        "Connection83"
-    }
-
     default {
         "core/C function" {
             input_terminals = "real in;"
@@ -809,47 +678,12 @@ if (enable < 0.5) {
             _tunable = "False"
         }
 
-        "core/Gain" {
-            gain = "1"
-            multiplication = "Element-wise(K.*u)"
-            force_tml = "True"
-            _tunable = "False"
-            execution_rate = "inherit"
-        }
-
         "core/Inductor" {
             signal_access = "inherit"
             inductance = "1e-3"
             initial_current = "0.0"
             pole_shift_ignore = "False"
             visible = "True"
-        }
-
-        "core/Integrator" {
-            show_reset = "none"
-            reset_type = "asynchronous"
-            show_init_condition = "internal"
-            init_value = "0"
-            limit_output = "False"
-            limit_upper = "inf"
-            limit_lower = "-inf"
-            show_state = "False"
-            state_port_type = "inherit"
-            tml_file = "gen_accumulator_integrator"
-            mode = "integrator"
-            execution_rate = "inherit"
-        }
-
-        "core/Limit" {
-            upper_limit = "[\'inf\']"
-            lower_limit = "[\'-inf\']"
-            execution_rate = "inherit"
-        }
-
-        "core/Logical operator" {
-            operator = "AND"
-            inputs = "2"
-            execution_rate = "inherit"
         }
 
         "core/Probe" {
@@ -891,11 +725,6 @@ if (enable < 0.5) {
         "core/Signal switch" {
             criterion = "ctrl > threshold"
             threshold = "0.5"
-            execution_rate = "inherit"
-        }
-
-        "core/Sum" {
-            signs = "2"
             execution_rate = "inherit"
         }
 
