@@ -2,88 +2,48 @@
     <version>2.9</version>
     <model_locked>False</model_locked>
     <canvas_bg_color>#ffffff</canvas_bg_color>
-    <initialization_code><![CDATA[# NOTE: Variables and functions defined here will be
-# available for use in all Macro and Expression scripts.
-# NOTE: This code is always executed prior to simulation start.
-
-# The variable 'SETTINGS_DIR' holds the directory where the loaded Panel .cus file is located.
-# Also you can call the 'get_settings_dir_path()' function in any
-# Macro and Expression script to get the same directory.
+    <initialization_code><![CDATA[# =============================================================================
+# Código de Inicialização do Painel SCADA — Conversor Buck (P1 e P2)
+# Executado automaticamente antes do início da simulação.
+# =============================================================================
 SETTINGS_DIR = get_settings_dir_path()
 
-# The 'add_to_python_path(folder)' function can be used to add a custom folder
-# with Python files and packages to the PYTHONPATH. After a folder is added, all Python
-# files and Python packages from it can be imported into the SCADA Namespace.
-
-# HIL API is imported as 'hil'
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# Numpy module is imported as 'np'
-# Scipy module is imported as 'sp'
-# Schematic Editor model namespace is imported as 'scm'
-# Function for printing to the HIL SCADA Message log is imported as 'printf'.
-
+# Variáveis de estado compartilhadas com os indicadores (LEDs) e macros
+duty_step_active = False
+load_step_active = False
 ]]></initialization_code>
     <components>
         <component_data>
                 <id>65085844fa954f9c8454acc941dec72f</id>
-                <name><![CDATA[control mode:]]></name>
+                <name><![CDATA[Modo de Operação (P1 / P2)]]></name>
                 <type>ComboBoxMacro</type>
-                <description><![CDATA[Alterna o controle do buck entre malha aberta e malha fechada]]></description>
-                <on_use_code active="True"><![CDATA[# HIL API is imported as 'hil'
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-# NOTE: entered value is available through variable 'inputValue'
+                <description><![CDATA[Alterna entre Prática 1 (Malha Aberta, control_mode=0) e Prática 2 (Malha Fechada PI, control_mode=1).]]></description>
+                <on_use_code active="True"><![CDATA[# Alterna o seletor de modo P1/P2 e reseta os gatilhos de degrau por segurança
+global duty_step_active, load_step_active
+
+hil.set_scada_input_value("trigger_duty", 0)
+hil.set_scada_input_value("trigger_load", 0)
+duty_step_active = False
+load_step_active = False
 
 if inputValue == 'P1 - Malha Aberta':
-    # do something when 'Case 1' is selected
     hil.set_scada_input_value("control_mode", 0)
-    pass
 elif inputValue == 'P2 - Malha Fechada':
-    # do something when 'Case 2' is selected
     hil.set_scada_input_value("control_mode", 1)
-    pass
-
 ]]></on_use_code>
-                <on_start_code active="False"><![CDATA[# NOTE: The code specified in this handler will be executed on simulation start.
-# NOTE: Variables specified here will be available in other handlers.
-# HIL API is imported as 'hil'
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
+                <on_start_code active="True"><![CDATA[# Inicia sempre em P1 (Malha Aberta) com gatilhos desativados
+global duty_step_active, load_step_active
 
-# Change widget value by setting this variable.
-# NOTE: If you not specify 'widgetValue' variable or assign 'None' to it,
-# widget value won't be changed.
-widgetValue = None
+widgetValue = 'P1 - Malha Aberta'
+hil.set_scada_input_value("control_mode", 0)
+hil.set_scada_input_value("trigger_duty", 0)
+hil.set_scada_input_value("trigger_load", 0)
+duty_step_active = False
+load_step_active = False
 ]]></on_start_code>
-                <on_stop_code active="False"><![CDATA[# NOTE: The code specified in this handler will be executed after simulation is stopped.
-# HIL API is imported as 'hil'
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-# Change widget value by setting this variable.
-# NOTE: If you not specify 'widgetValue' variable or assign 'None' to it,
-# widget value won't be changed.
-widgetValue = None
+                <on_stop_code active="False"><![CDATA[widgetValue = None
 ]]></on_stop_code>
-                <on_timer_code active="False"><![CDATA[# NOTE: The code specified in this handler will be executed periodically each 1000ms.
-# HIL API is imported as 'hil'
-# NOTE: Only read functions are available from the HIL API
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-# Change the widget value by setting this variable.
-# NOTE: If you do not specify a 'widgetValue' variable or assign 'None' to it,
-# the widget value will not be changed.
-widgetValue = None
+                <on_timer_code active="False"><![CDATA[widgetValue = None
 ]]></on_timer_code>
                 <on_start_code_source><![CDATA[Custom code]]></on_start_code_source>
                 <inputValue><![CDATA[P1 - Malha Aberta]]></inputValue>
@@ -91,97 +51,10 @@ widgetValue = None
                 <unit><![CDATA[]]></unit>
                 <autocomplete_enabled>False</autocomplete_enabled>
                 <widget_settings>
-                    <x>48</x>
-                    <y>80</y>
-                    <width>216</width>
+                    <x>32</x>
+                    <y>24</y>
+                    <width>320</width>
                     <height>32</height>
-                    <appearance><![CDATA[Raised]]></appearance>
-                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
-                    <is_background><![CDATA[False]]></is_background>
-                    <label><![CDATA[]]></label>
-                    <use_label>False</use_label>
-                    <enabled>True</enabled>
-                </widget_settings>
-            </component_data>
-        <component_data>
-                <id>058a55a370b34279b2e1f1e4212962f1</id>
-                <name><![CDATA[LED]]></name>
-                <type>LedDisplay</type>
-                <description><![CDATA[]]></description>
-                <data_type>Digital signal</data_type>
-                <signal_name><![CDATA[start_test_status]]></signal_name>
-                <hil_device>0</hil_device>
-                <led_color>Green</led_color>
-                <code><![CDATA[# HIL API is imported as 'hil'
-# NOTE: Only read functions are available from the HIL API
-
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-# mandatory variable used for storing LED indicator state
-# True -> On, False -> Off
-displayValue = False
-]]></code>
-                <updateRate>500</updateRate>
-                <widget_settings>
-                    <x>224</x>
-                    <y>112</y>
-                    <width>40</width>
-                    <height>40</height>
-                    <appearance><![CDATA[Raised]]></appearance>
-                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
-                    <is_background><![CDATA[False]]></is_background>
-                    <label><![CDATA[]]></label>
-                    <use_label>True</use_label>
-                    <enabled>True</enabled>
-                </widget_settings>
-            </component_data>
-        <component_data>
-                <id>88cdbfb6be4b469680ff9267160b8bfc</id>
-                <name><![CDATA[Start Test]]></name>
-                <type>Macro</type>
-                <description><![CDATA[]]></description>
-                <on_click_code active="True"><![CDATA[# NOTE: The code specified in this handler will be executed on button click.
-# HIL API is imported as 'hil'
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-hil.set_scada_input_value("start_test", 1)]]></on_click_code>
-                <on_start_code active="True"><![CDATA[# NOTE: The code specified in this handler will be executed on simulation start.
-# NOTE: Variables specified here will be available in other handlers.
-# HIL API is imported as 'hil'
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-hil.set_scada_input_value("start_test", 0)]]></on_start_code>
-                <on_timer_code active="True"><![CDATA[# NOTE: The code specified in this handler will be executed on timer event.
-# HIL API is imported as 'hil'
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-]]></on_timer_code>
-                <run_each>250</run_each>
-                <on_stop_code active="True"><![CDATA[# NOTE: The code specified in this handler will be executed after simulation is stopped.
-# HIL API is imported as 'hil'
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-]]></on_stop_code>
-                <widget_settings>
-                    <x>48</x>
-                    <y>112</y>
-                    <width>176</width>
-                    <height>40</height>
                     <appearance><![CDATA[Raised]]></appearance>
                     <hierarchy_position><![CDATA[1]]></hierarchy_position>
                     <is_background><![CDATA[False]]></is_background>
@@ -192,66 +65,31 @@ hil.set_scada_input_value("start_test", 0)]]></on_start_code>
             </component_data>
         <component_data>
                 <id>5e0a9227e8ae4ae9b3dac75fa9dae33e</id>
-                <name><![CDATA[V_initial]]></name>
+                <name><![CDATA[Duty Inicial (P1) [0.00 - 0.95]]]></name>
                 <type>TextBoxMacro</type>
-                <description><![CDATA[Tensão de Referência Inicial]]></description>
-                <on_use_code active="True"><![CDATA[# HIL API is imported as 'hil'
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-# NOTE: entered value is available through variable 'inputValue'
-
-hil.set_scada_input_value("V_initial", inputValue)]]></on_use_code>
-                <on_start_code active="True"><![CDATA[# NOTE: The code specified in this handler will be executed on simulation start.
-# NOTE: Variables specified here will be available in other handlers.
-# HIL API is imported as 'hil'
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-# Change widget value by setting this variable.
-# NOTE: If you not specify 'widgetValue' variable or assign 'None' to it,
-# widget value won't be changed.
-widgetValue = 5.0
-
-hil.set_scada_input_value("V_initial", widgetValue)]]></on_start_code>
-                <on_stop_code active="False"><![CDATA[# NOTE: The code specified in this handler will be executed after simulation is stopped.
-# HIL API is imported as 'hil'
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-# Change widget value by setting this variable.
-# NOTE: If you not specify 'widgetValue' variable or assign 'None' to it,
-# widget value won't be changed.
-widgetValue = None
+                <description><![CDATA[Razão cíclica nominal em Malha Aberta (faixa: 0.00 a 0.95 p.u., padrão: 0.4167).]]></description>
+                <on_use_code active="True"><![CDATA[# Limita a entrada na faixa válida [0.0, 0.95] e aplica em duty_init
+val = max(0.0, min(0.95, float(inputValue)))
+hil.set_scada_input_value("duty_init", val)
+]]></on_use_code>
+                <on_start_code active="True"><![CDATA[# Define razão cíclica nominal k = 5V / 12V = 0.4167 ao iniciar
+widgetValue = 0.4167
+hil.set_scada_input_value("duty_init", widgetValue)
+]]></on_start_code>
+                <on_stop_code active="False"><![CDATA[widgetValue = None
 ]]></on_stop_code>
-                <on_timer_code active="False"><![CDATA[# NOTE: The code specified in this handler will be executed periodically each 1000ms.
-# HIL API is imported as 'hil'
-# NOTE: Only read functions are available from the HIL API
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-# Change the widget value by setting this variable.
-# NOTE: If you do not specify a 'widgetValue' variable or assign 'None' to it,
-# the widget value will not be changed.
-widgetValue = None
+                <on_timer_code active="False"><![CDATA[widgetValue = None
 ]]></on_timer_code>
                 <on_start_code_source><![CDATA[Custom code]]></on_start_code_source>
-                <inputValue><![CDATA[5.0]]></inputValue>
+                <inputValue><![CDATA[0.4167]]></inputValue>
                 <inputValueType>float</inputValueType>
-                <unit><![CDATA[V]]></unit>
+                <unit><![CDATA[p.u.]]></unit>
                 <widget_settings>
-                    <x>48</x>
-                    <y>248</y>
-                    <width>240</width>
+                    <x>32</x>
+                    <y>80</y>
+                    <width>320</width>
                     <height>32</height>
-                    <inputWidgetWidth>80</inputWidgetWidth>
+                    <inputWidgetWidth>88</inputWidgetWidth>
                     <appearance><![CDATA[Flat]]></appearance>
                     <hierarchy_position>1</hierarchy_position>
                     <label><![CDATA[]]></label>
@@ -260,34 +98,260 @@ widgetValue = None
                 </widget_settings>
             </component_data>
         <component_data>
-                <id>20cbd412a23f46dabf21155e7a7ac235</id>
-                <name><![CDATA[Duty Aplicado]]></name>
-                <type>DigitalDisplay</type>
-                <description><![CDATA[]]></description>
-                <data_type>Analog signal</data_type>
-                <code><![CDATA[# HIL API is imported as 'hil'
-# NOTE: Only read functions are available from the HIL API
-
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-# mandatory variable used for storing value that will be displayed
-displayValue = 0.0
-
+                <id>67963f042bb0417e98f3f79f96939c2e</id>
+                <name><![CDATA[Duty Degrau (P1) [0.00 - 0.95]]]></name>
+                <type>TextBoxMacro</type>
+                <description><![CDATA[Razão cíclica após o degrau em Malha Aberta (faixa: 0.00 a 0.95 p.u., padrão: 0.5000).]]></description>
+                <on_use_code active="True"><![CDATA[# Limita a entrada na faixa válida [0.0, 0.95] e aplica em duty_step
+val = max(0.0, min(0.95, float(inputValue)))
+hil.set_scada_input_value("duty_step", val)
+]]></on_use_code>
+                <on_start_code active="True"><![CDATA[# Define razão cíclica de degrau k = 0.5000 (Caso P1.2) ao iniciar
+widgetValue = 0.5000
+hil.set_scada_input_value("duty_step", widgetValue)
+]]></on_start_code>
+                <on_stop_code active="False"><![CDATA[widgetValue = None
+]]></on_stop_code>
+                <on_timer_code active="False"><![CDATA[widgetValue = None
+]]></on_timer_code>
+                <on_start_code_source><![CDATA[Custom code]]></on_start_code_source>
+                <inputValue><![CDATA[0.5]]></inputValue>
+                <inputValueType>float</inputValueType>
+                <unit><![CDATA[p.u.]]></unit>
+                <widget_settings>
+                    <x>32</x>
+                    <y>120</y>
+                    <width>320</width>
+                    <height>32</height>
+                    <inputWidgetWidth>88</inputWidgetWidth>
+                    <appearance><![CDATA[Flat]]></appearance>
+                    <hierarchy_position>1</hierarchy_position>
+                    <label><![CDATA[]]></label>
+                    <use_label>False</use_label>
+                    <enabled>True</enabled>
+                </widget_settings>
+            </component_data>
+        <component_data>
+                <id>88cdbfb6be4b469680ff9267160b8bfc</id>
+                <name><![CDATA[Aplicar Degrau Duty (P1)]]></name>
+                <type>Macro</type>
+                <description><![CDATA[Aciona trigger_duty = 1 (somente Prática 1: aplica duty_step).]]></description>
+                <on_click_code active="True"><![CDATA[# Ativa o degrau de razão cíclica na Prática 1 (duty_init -> duty_step)
+global duty_step_active
+hil.set_scada_input_value("trigger_duty", 1)
+duty_step_active = True
+]]></on_click_code>
+                <on_start_code active="True"><![CDATA[# Garante degrau de duty desativado no início da simulação
+global duty_step_active
+hil.set_scada_input_value("trigger_duty", 0)
+duty_step_active = False
+]]></on_start_code>
+                <on_timer_code active="False"><![CDATA[None]]></on_timer_code>
+                <run_each>250</run_each>
+                <on_stop_code active="False"><![CDATA[None]]></on_stop_code>
+                <widget_settings>
+                    <x>32</x>
+                    <y>160</y>
+                    <width>272</width>
+                    <height>40</height>
+                    <appearance><![CDATA[Raised]]></appearance>
+                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
+                    <is_background><![CDATA[False]]></is_background>
+                    <label><![CDATA[]]></label>
+                    <use_label>False</use_label>
+                    <enabled>True</enabled>
+                </widget_settings>
+            </component_data>
+        <component_data>
+                <id>058a55a370b34279b2e1f1e4212962f1</id>
+                <name><![CDATA[Duty Step]]></name>
+                <type>LedDisplay</type>
+                <description><![CDATA[Indica se o degrau de razão cíclica (P1) está ativo.]]></description>
+                <data_type>Expression</data_type>
+                <signal_name><![CDATA[]]></signal_name>
+                <hil_device>0</hil_device>
+                <led_color>Green</led_color>
+                <code><![CDATA[# Exibe verde quando o degrau de duty (P1) está acionado
+displayValue = bool(duty_step_active)
 ]]></code>
-                <signal_name><![CDATA[k_aplicado]]></signal_name>
-                <unit><![CDATA[]]></unit>
-                <automatic_unit>True</automatic_unit>
-                <decimals><![CDATA[2]]></decimals>
-                <updateRate>500</updateRate>
+                <updateRate>250</updateRate>
+                <widget_settings>
+                    <x>312</x>
+                    <y>160</y>
+                    <width>96</width>
+                    <height>40</height>
+                    <appearance><![CDATA[Raised]]></appearance>
+                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
+                    <is_background><![CDATA[False]]></is_background>
+                    <label><![CDATA[]]></label>
+                    <use_label>False</use_label>
+                    <enabled>True</enabled>
+                </widget_settings>
+            </component_data>
+        <component_data>
+                <id>27e427907ad74199abe205b9e155a322</id>
+                <name><![CDATA[Resetar Degrau Duty (P1)]]></name>
+                <type>Macro</type>
+                <description><![CDATA[Retorna trigger_duty = 0 (volta para duty_init).]]></description>
+                <on_click_code active="True"><![CDATA[# Retorna a razão cíclica para duty_init (Prática 1)
+global duty_step_active
+hil.set_scada_input_value("trigger_duty", 0)
+duty_step_active = False
+]]></on_click_code>
+                <on_start_code active="False"><![CDATA[None]]></on_start_code>
+                <on_timer_code active="False"><![CDATA[None]]></on_timer_code>
+                <run_each>250</run_each>
+                <on_stop_code active="False"><![CDATA[None]]></on_stop_code>
+                <widget_settings>
+                    <x>32</x>
+                    <y>208</y>
+                    <width>272</width>
+                    <height>40</height>
+                    <appearance><![CDATA[Raised]]></appearance>
+                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
+                    <is_background><![CDATA[False]]></is_background>
+                    <label><![CDATA[]]></label>
+                    <use_label>False</use_label>
+                    <enabled>True</enabled>
+                </widget_settings>
+            </component_data>
+        <component_data>
+                <id>a1c4f92011b24e8a9c01d3f4e5a6b701</id>
+                <name><![CDATA[V_ref Malha Fechada (P2) [0 - 12 V]]]></name>
+                <type>TextBoxMacro</type>
+                <description><![CDATA[Tensão de referência fixa da Prática 2 (faixa: 0.0 a 12.0 V, padrão: 5.0 V).]]></description>
+                <on_use_code active="True"><![CDATA[# Limita a referência de tensão na faixa [0.0, 12.0] V e aplica em V_ref_in
+val = max(0.0, min(12.0, float(inputValue)))
+hil.set_scada_input_value("V_ref_in", val)
+]]></on_use_code>
+                <on_start_code active="True"><![CDATA[# Inicializa a tensão de referência da Prática 2 em 5.0 V
+widgetValue = 5.0
+hil.set_scada_input_value("V_ref_in", widgetValue)
+]]></on_start_code>
+                <on_stop_code active="False"><![CDATA[widgetValue = None
+]]></on_stop_code>
+                <on_timer_code active="False"><![CDATA[widgetValue = None
+]]></on_timer_code>
+                <on_start_code_source><![CDATA[Custom code]]></on_start_code_source>
+                <inputValue><![CDATA[5.0]]></inputValue>
+                <inputValueType>float</inputValueType>
+                <unit><![CDATA[V]]></unit>
+                <widget_settings>
+                    <x>32</x>
+                    <y>272</y>
+                    <width>320</width>
+                    <height>32</height>
+                    <inputWidgetWidth>88</inputWidgetWidth>
+                    <appearance><![CDATA[Flat]]></appearance>
+                    <hierarchy_position>1</hierarchy_position>
+                    <label><![CDATA[]]></label>
+                    <use_label>False</use_label>
+                    <enabled>True</enabled>
+                </widget_settings>
+            </component_data>
+        <component_data>
+                <id>b2d5e83122c34f9bad12e4f5a6b7c802</id>
+                <name><![CDATA[Aplicar Degrau Carga (5 -> 2.5 Ohm)]]></name>
+                <type>Macro</type>
+                <description><![CDATA[Fecha o contator S1 (trigger_load = 1), conectando R_load2 em paralelo (R = 2.5 Ohm).]]></description>
+                <on_click_code active="True"><![CDATA[# Aplica o degrau de carga (5.0 Ohm -> 2.5 Ohm) em P1 ou P2
+global load_step_active
+hil.set_scada_input_value("trigger_load", 1)
+load_step_active = True
+]]></on_click_code>
+                <on_start_code active="True"><![CDATA[# Inicia com carga nominal R = 5.0 Ohm (contator S1 aberto)
+global load_step_active
+hil.set_scada_input_value("trigger_load", 0)
+load_step_active = False
+]]></on_start_code>
+                <on_timer_code active="False"><![CDATA[None]]></on_timer_code>
+                <run_each>250</run_each>
+                <on_stop_code active="False"><![CDATA[None]]></on_stop_code>
+                <widget_settings>
+                    <x>32</x>
+                    <y>328</y>
+                    <width>272</width>
+                    <height>40</height>
+                    <appearance><![CDATA[Raised]]></appearance>
+                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
+                    <is_background><![CDATA[False]]></is_background>
+                    <label><![CDATA[]]></label>
+                    <use_label>False</use_label>
+                    <enabled>True</enabled>
+                </widget_settings>
+            </component_data>
+        <component_data>
+                <id>d4f5e411140b4338b10330d8e10e3575</id>
+                <name><![CDATA[Carga 2.5 Ohm]]></name>
+                <type>LedDisplay</type>
+                <description><![CDATA[Indica se o degrau de carga (R = 2.5 Ohm) está ativo (lê o probe load_step).]]></description>
+                <data_type>Expression</data_type>
+                <signal_name><![CDATA[]]></signal_name>
+                <hil_device>0</hil_device>
+                <led_color>Red</led_color>
+                <code><![CDATA[# Exibe vermelho quando o contator S1 está fechado (load_step == 1 -> R = 2.5 Ohm)
+displayValue = bool(hil.read_analog_signal(name="load_step") > 0.5)
+]]></code>
+                <updateRate>250</updateRate>
+                <widget_settings>
+                    <x>312</x>
+                    <y>328</y>
+                    <width>120</width>
+                    <height>40</height>
+                    <appearance><![CDATA[Raised]]></appearance>
+                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
+                    <is_background><![CDATA[False]]></is_background>
+                    <label><![CDATA[]]></label>
+                    <use_label>False</use_label>
+                    <enabled>True</enabled>
+                </widget_settings>
+            </component_data>
+        <component_data>
+                <id>c3e6f74233d44a0cbe23f5a6b7c8d903</id>
+                <name><![CDATA[Aliviar Carga (2.5 -> 5.0 Ohm)]]></name>
+                <type>Macro</type>
+                <description><![CDATA[Abre o contator S1 (trigger_load = 0), retornando à carga nominal (R = 5.0 Ohm).]]></description>
+                <on_click_code active="True"><![CDATA[# Alivia a carga (2.5 Ohm -> 5.0 Ohm) em P1 ou P2
+global load_step_active
+hil.set_scada_input_value("trigger_load", 0)
+load_step_active = False
+]]></on_click_code>
+                <on_start_code active="False"><![CDATA[None]]></on_start_code>
+                <on_timer_code active="False"><![CDATA[None]]></on_timer_code>
+                <run_each>250</run_each>
+                <on_stop_code active="False"><![CDATA[None]]></on_stop_code>
+                <widget_settings>
+                    <x>32</x>
+                    <y>376</y>
+                    <width>272</width>
+                    <height>40</height>
+                    <appearance><![CDATA[Raised]]></appearance>
+                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
+                    <is_background><![CDATA[False]]></is_background>
+                    <label><![CDATA[]]></label>
+                    <use_label>False</use_label>
+                    <enabled>True</enabled>
+                </widget_settings>
+            </component_data>
+        <component_data>
+                <id>774ed10c2c8b4f64aef1f91e907ce1db</id>
+                <name><![CDATA[V_out (Saída)]]></name>
+                <type>DigitalDisplay</type>
+                <description><![CDATA[Tensão de saída do conversor Buck [V].]]></description>
+                <data_type>Analog signal</data_type>
+                <code><![CDATA[displayValue = 0.0
+]]></code>
+                <signal_name><![CDATA[V_out]]></signal_name>
+                <unit><![CDATA[V]]></unit>
+                <automatic_unit>False</automatic_unit>
+                <decimals><![CDATA[3]]></decimals>
+                <updateRate>250</updateRate>
                 <scaling_factor>1.0</scaling_factor>
                 <widget_settings>
-                    <x>392</x>
-                    <y>160</y>
-                    <width>144</width>
-                    <height>56</height>
+                    <x>440</x>
+                    <y>24</y>
+                    <width>168</width>
+                    <height>64</height>
                     <appearance><![CDATA[Flat]]></appearance>
                     <hierarchy_position><![CDATA[1]]></hierarchy_position>
                     <is_background><![CDATA[False]]></is_background>
@@ -303,83 +367,179 @@ displayValue = 0.0
                 </advance_widget_settings>
             </component_data>
         <component_data>
-                <id>67963f042bb0417e98f3f79f96939c2e</id>
-                <name><![CDATA[V_step]]></name>
-                <type>TextBoxMacro</type>
-                <description><![CDATA[Tensão de Referência para o Degrau]]></description>
-                <on_use_code active="True"><![CDATA[# HIL API is imported as 'hil'
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-# NOTE: entered value is available through variable 'inputValue'
-
-hil.set_scada_input_value("V_step", inputValue)]]></on_use_code>
-                <on_start_code active="True"><![CDATA[# NOTE: The code specified in this handler will be executed on simulation start.
-# NOTE: Variables specified here will be available in other handlers.
-# HIL API is imported as 'hil'
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-# Change widget value by setting this variable.
-# NOTE: If you not specify 'widgetValue' variable or assign 'None' to it,
-# widget value won't be changed.
-widgetValue = 6.0
-
-hil.set_scada_input_value("V_step", widgetValue)]]></on_start_code>
-                <on_stop_code active="False"><![CDATA[# NOTE: The code specified in this handler will be executed after simulation is stopped.
-# HIL API is imported as 'hil'
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-# Change widget value by setting this variable.
-# NOTE: If you not specify 'widgetValue' variable or assign 'None' to it,
-# widget value won't be changed.
-widgetValue = None
-]]></on_stop_code>
-                <on_timer_code active="False"><![CDATA[# NOTE: The code specified in this handler will be executed periodically each 1000ms.
-# HIL API is imported as 'hil'
-# NOTE: Only read functions are available from the HIL API
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-# Change the widget value by setting this variable.
-# NOTE: If you do not specify a 'widgetValue' variable or assign 'None' to it,
-# the widget value will not be changed.
-widgetValue = None
-]]></on_timer_code>
-                <on_start_code_source><![CDATA[Custom code]]></on_start_code_source>
-                <inputValue><![CDATA[6.0]]></inputValue>
-                <inputValueType>float</inputValueType>
+                <id>e1b1cb41f50f4111825e60facd7783fe</id>
+                <name><![CDATA[V_ref (Referência P2)]]></name>
+                <type>DigitalDisplay</type>
+                <description><![CDATA[Tensão de referência aplicada ao PI discreto [V].]]></description>
+                <data_type>Analog signal</data_type>
+                <code><![CDATA[displayValue = 0.0
+]]></code>
+                <signal_name><![CDATA[V_ref]]></signal_name>
                 <unit><![CDATA[V]]></unit>
+                <automatic_unit>False</automatic_unit>
+                <decimals><![CDATA[2]]></decimals>
+                <updateRate>250</updateRate>
+                <scaling_factor>1.0</scaling_factor>
                 <widget_settings>
-                    <x>48</x>
-                    <y>280</y>
-                    <width>240</width>
-                    <height>32</height>
-                    <inputWidgetWidth>80</inputWidgetWidth>
+                    <x>624</x>
+                    <y>24</y>
+                    <width>168</width>
+                    <height>64</height>
                     <appearance><![CDATA[Flat]]></appearance>
-                    <hierarchy_position>1</hierarchy_position>
+                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
+                    <is_background><![CDATA[False]]></is_background>
                     <label><![CDATA[]]></label>
                     <use_label>False</use_label>
                     <enabled>True</enabled>
                 </widget_settings>
+                <advance_widget_settings>
+                    <color_range>False</color_range>
+                    <green_range>(0, 0, 0, 0)</green_range>
+                    <orange_range>(0, 0, 0, 0)</orange_range>
+                    <red_range>(0, 0, 0, 0)</red_range>
+                </advance_widget_settings>
+            </component_data>
+        <component_data>
+                <id>d4f7a85344e54b1dcf34a6b7c8d9e004</id>
+                <name><![CDATA[I_L (Corrente Indutor)]]></name>
+                <type>DigitalDisplay</type>
+                <description><![CDATA[Corrente no indutor de filtro [A].]]></description>
+                <data_type>Analog signal</data_type>
+                <code><![CDATA[displayValue = 0.0
+]]></code>
+                <signal_name><![CDATA[I_L]]></signal_name>
+                <unit><![CDATA[A]]></unit>
+                <automatic_unit>False</automatic_unit>
+                <decimals><![CDATA[3]]></decimals>
+                <updateRate>250</updateRate>
+                <scaling_factor>1.0</scaling_factor>
+                <widget_settings>
+                    <x>440</x>
+                    <y>104</y>
+                    <width>168</width>
+                    <height>64</height>
+                    <appearance><![CDATA[Flat]]></appearance>
+                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
+                    <is_background><![CDATA[False]]></is_background>
+                    <label><![CDATA[]]></label>
+                    <use_label>False</use_label>
+                    <enabled>True</enabled>
+                </widget_settings>
+                <advance_widget_settings>
+                    <color_range>False</color_range>
+                    <green_range>(0, 0, 0, 0)</green_range>
+                    <orange_range>(0, 0, 0, 0)</orange_range>
+                    <red_range>(0, 0, 0, 0)</red_range>
+                </advance_widget_settings>
+            </component_data>
+        <component_data>
+                <id>e5a8b96455f64c2ed045b7c8d9e0f105</id>
+                <name><![CDATA[I_out (Corrente Carga)]]></name>
+                <type>DigitalDisplay</type>
+                <description><![CDATA[Corrente drenada pela carga [A].]]></description>
+                <data_type>Analog signal</data_type>
+                <code><![CDATA[displayValue = 0.0
+]]></code>
+                <signal_name><![CDATA[I_out]]></signal_name>
+                <unit><![CDATA[A]]></unit>
+                <automatic_unit>False</automatic_unit>
+                <decimals><![CDATA[3]]></decimals>
+                <updateRate>250</updateRate>
+                <scaling_factor>1.0</scaling_factor>
+                <widget_settings>
+                    <x>624</x>
+                    <y>104</y>
+                    <width>168</width>
+                    <height>64</height>
+                    <appearance><![CDATA[Flat]]></appearance>
+                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
+                    <is_background><![CDATA[False]]></is_background>
+                    <label><![CDATA[]]></label>
+                    <use_label>False</use_label>
+                    <enabled>True</enabled>
+                </widget_settings>
+                <advance_widget_settings>
+                    <color_range>False</color_range>
+                    <green_range>(0, 0, 0, 0)</green_range>
+                    <orange_range>(0, 0, 0, 0)</orange_range>
+                    <red_range>(0, 0, 0, 0)</red_range>
+                </advance_widget_settings>
+            </component_data>
+        <component_data>
+                <id>20cbd412a23f46dabf21155e7a7ac235</id>
+                <name><![CDATA[duty_ref (Razão Cíclica)]]></name>
+                <type>DigitalDisplay</type>
+                <description><![CDATA[Razão cíclica aplicada ao modulador do Buck [p.u.].]]></description>
+                <data_type>Analog signal</data_type>
+                <code><![CDATA[displayValue = 0.0
+]]></code>
+                <signal_name><![CDATA[duty_ref]]></signal_name>
+                <unit><![CDATA[p.u.]]></unit>
+                <automatic_unit>False</automatic_unit>
+                <decimals><![CDATA[4]]></decimals>
+                <updateRate>250</updateRate>
+                <scaling_factor>1.0</scaling_factor>
+                <widget_settings>
+                    <x>440</x>
+                    <y>184</y>
+                    <width>168</width>
+                    <height>64</height>
+                    <appearance><![CDATA[Flat]]></appearance>
+                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
+                    <is_background><![CDATA[False]]></is_background>
+                    <label><![CDATA[]]></label>
+                    <use_label>False</use_label>
+                    <enabled>True</enabled>
+                </widget_settings>
+                <advance_widget_settings>
+                    <color_range>False</color_range>
+                    <green_range>(0, 0, 0, 0)</green_range>
+                    <orange_range>(0, 0, 0, 0)</orange_range>
+                    <red_range>(0, 0, 0, 0)</red_range>
+                </advance_widget_settings>
+            </component_data>
+        <component_data>
+                <id>f6b9ca7566a74d3fe156c8d9e0f1a206</id>
+                <name><![CDATA[load_step (0=5Ω | 1=2.5Ω)]]></name>
+                <type>DigitalDisplay</type>
+                <description><![CDATA[Estado do contator de carga S1 (0 = 5.0 Ohm, 1 = 2.5 Ohm).]]></description>
+                <data_type>Analog signal</data_type>
+                <code><![CDATA[displayValue = 0.0
+]]></code>
+                <signal_name><![CDATA[load_step]]></signal_name>
+                <unit><![CDATA[]]></unit>
+                <automatic_unit>False</automatic_unit>
+                <decimals><![CDATA[0]]></decimals>
+                <updateRate>250</updateRate>
+                <scaling_factor>1.0</scaling_factor>
+                <widget_settings>
+                    <x>624</x>
+                    <y>184</y>
+                    <width>168</width>
+                    <height>64</height>
+                    <appearance><![CDATA[Flat]]></appearance>
+                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
+                    <is_background><![CDATA[False]]></is_background>
+                    <label><![CDATA[]]></label>
+                    <use_label>False</use_label>
+                    <enabled>True</enabled>
+                </widget_settings>
+                <advance_widget_settings>
+                    <color_range>False</color_range>
+                    <green_range>(0, 0, 0, 0)</green_range>
+                    <orange_range>(0, 0, 0, 0)</orange_range>
+                    <red_range>(0, 0, 0, 0)</red_range>
+                </advance_widget_settings>
             </component_data>
         <component_data>
                 <id>5a173157e2244ac6b97b41edc1e022dc</id>
                 <name><![CDATA[Capture/Scope]]></name>
                 <type>Capture/Scope</type>
-                <description><![CDATA[]]></description>
+                <description><![CDATA[Osciloscópio com 3 presets: P1_Duty_Step (degrau de duty), P2_Load_Step (degrau 5->2.5 Ohm) e P2_Load_Relief (alívio 2.5->5 Ohm).]]></description>
                 <working_mode>windowed</working_mode>
                 <widget_settings>
-                    <x>400</x>
-                    <y>16</y>
+                    <x>440</x>
+                    <y>272</y>
                     <width>120</width>
                     <height>120</height>
                     <hierarchy_position>1</hierarchy_position>
@@ -392,9 +552,9 @@ widgetValue = None
                     <virtual_signals_definitions>
                     </virtual_signals_definitions>
                     <presets>
-                        <active_capture_preset><![CDATA[Default]]></active_capture_preset>
+                        <active_capture_preset><![CDATA[P1_Duty_Step]]></active_capture_preset>
                         <active_scope_preset><![CDATA[Default]]></active_scope_preset>
-                        <capture name="Default">
+                        <capture name="P1_Duty_Step">
                             <time_interval>0.02</time_interval>
                             <sample_rate>1000000.0</sample_rate>
                             <background_color>white</background_color>
@@ -415,7 +575,7 @@ widgetValue = None
                                </analog>
                                 <analog>
                                     <channel>1</channel>
-                                    <name><![CDATA[I_out]]></name>
+                                    <name><![CDATA[I_L]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
@@ -427,7 +587,7 @@ widgetValue = None
                                </analog>
                                 <analog>
                                     <channel>2</channel>
-                                    <name><![CDATA[I_x]]></name>
+                                    <name><![CDATA[I_out]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
@@ -439,7 +599,7 @@ widgetValue = None
                                </analog>
                                 <analog>
                                     <channel>3</channel>
-                                    <name><![CDATA[k_aplicado]]></name>
+                                    <name><![CDATA[duty_ref]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
@@ -470,9 +630,351 @@ widgetValue = None
                                 <device>0</device>
                                 <is_force>False</is_force>
                                 <type>Analog</type>
-                                <source><![CDATA[k_aplicado]]></source>
+                                <source><![CDATA[duty_ref]]></source>
                                 <edge>Rising edge</edge>
                                 <treshold>0.45</treshold>
+                                <offset>20.0</offset>
+                                <useFirstTrigger>False</useFirstTrigger>
+                            </trigger>
+                            <plotting_settings>
+                                <subplots>
+                                    <subplot>
+                                        <number>1</number>
+                                        <user_x_range_mode>Zoom to fit</user_x_range_mode>
+                                        <user_x_range_min>0.0</user_x_range_min>
+                                        <user_x_range_max>0.0</user_x_range_max>
+                                        <user_y_range_mode>Zoom to fit</user_y_range_mode>
+                                        <user_y_range_min>0.0</user_y_range_min>
+                                        <user_y_range_max>0.0</user_y_range_max>
+                                        <signals>
+                                            
+                                        </signals>
+                                    </subplot>
+                                    <subplot>
+                                        <number>2</number>
+                                        <user_x_range_mode>Zoom to fit</user_x_range_mode>
+                                        <user_x_range_min>0.0</user_x_range_min>
+                                        <user_x_range_max>0.0</user_x_range_max>
+                                        <user_y_range_mode>Zoom to fit</user_y_range_mode>
+                                        <user_y_range_min>0.0</user_y_range_min>
+                                        <user_y_range_max>0.0</user_y_range_max>
+                                        <signals>
+                                            
+                                        </signals>
+                                    </subplot>
+                                    <subplot>
+                                        <number>3</number>
+                                        <user_x_range_mode>Zoom to fit</user_x_range_mode>
+                                        <user_x_range_min>0.0</user_x_range_min>
+                                        <user_x_range_max>0.0</user_x_range_max>
+                                        <user_y_range_mode>Zoom to fit</user_y_range_mode>
+                                        <user_y_range_min>0.0</user_y_range_min>
+                                        <user_y_range_max>0.0</user_y_range_max>
+                                        <signals>
+                                            
+                                        </signals>
+                                    </subplot>
+                                    <subplot>
+                                        <number>4</number>
+                                        <user_x_range_mode>Zoom to fit</user_x_range_mode>
+                                        <user_x_range_min>0.0</user_x_range_min>
+                                        <user_x_range_max>0.0</user_x_range_max>
+                                        <user_y_range_mode>Zoom to fit</user_y_range_mode>
+                                        <user_y_range_min>0.0</user_y_range_min>
+                                        <user_y_range_max>0.0</user_y_range_max>
+                                        <signals>
+                                            
+                                        </signals>
+                                    </subplot>
+                                    <subplot>
+                                        <number>5</number>
+                                        <user_x_range_mode>Zoom to fit</user_x_range_mode>
+                                        <user_x_range_min>0.0</user_x_range_min>
+                                        <user_x_range_max>0.0</user_x_range_max>
+                                        <user_y_range_mode>Zoom to fit</user_y_range_mode>
+                                        <user_y_range_min>0.0</user_y_range_min>
+                                        <user_y_range_max>0.0</user_y_range_max>
+                                        <signals>
+                                            
+                                        </signals>
+                                    </subplot>
+                                    <subplot>
+                                        <number>6</number>
+                                        <user_x_range_mode>Zoom to fit</user_x_range_mode>
+                                        <user_x_range_min>0.0</user_x_range_min>
+                                        <user_x_range_max>0.0</user_x_range_max>
+                                        <user_y_range_mode>Zoom to fit</user_y_range_mode>
+                                        <user_y_range_min>0.0</user_y_range_min>
+                                        <user_y_range_max>0.0</user_y_range_max>
+                                        <signals>
+                                            
+                                        </signals>
+                                    </subplot>
+                                    </subplots>
+                            </plotting_settings>
+                        </capture>
+                        <capture name="P2_Load_Step">
+                            <time_interval>0.02</time_interval>
+                            <sample_rate>1000000.0</sample_rate>
+                            <background_color>white</background_color>
+                            <layout>Vertical</layout>
+                            <legend>True</legend>
+                            <analog_signals>
+                                <analog>
+                                    <channel>0</channel>
+                                    <name><![CDATA[V_out]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>0</row>
+                                    <viewports>
+                                        <num_viewport>1</num_viewport>
+                                   </viewports>
+                               </analog>
+                                <analog>
+                                    <channel>1</channel>
+                                    <name><![CDATA[V_ref]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>1</row>
+                                    <viewports>
+                                        <num_viewport>1</num_viewport>
+                                   </viewports>
+                               </analog>
+                                <analog>
+                                    <channel>2</channel>
+                                    <name><![CDATA[I_L]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>2</row>
+                                    <viewports>
+                                        <num_viewport>2</num_viewport>
+                                   </viewports>
+                               </analog>
+                                <analog>
+                                    <channel>3</channel>
+                                    <name><![CDATA[I_out]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>3</row>
+                                    <viewports>
+                                        <num_viewport>2</num_viewport>
+                                   </viewports>
+                               </analog>
+                                <analog>
+                                    <channel>4</channel>
+                                    <name><![CDATA[duty_ref]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>4</row>
+                                    <viewports>
+                                        <num_viewport>3</num_viewport>
+                                   </viewports>
+                               </analog>
+                                <analog>
+                                    <channel>5</channel>
+                                    <name><![CDATA[load_step]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>5</row>
+                                    <viewports>
+                                        <num_viewport>3</num_viewport>
+                                   </viewports>
+                               </analog>
+                            </analog_signals>
+                            <digital_signals>
+                            </digital_signals>
+                            <virtual_signals>
+                            </virtual_signals>
+                            <trigger>
+                                <device>0</device>
+                                <is_force>False</is_force>
+                                <type>Analog</type>
+                                <source><![CDATA[load_step]]></source>
+                                <edge>Rising edge</edge>
+                                <treshold>0.5</treshold>
+                                <offset>20.0</offset>
+                                <useFirstTrigger>False</useFirstTrigger>
+                            </trigger>
+                            <plotting_settings>
+                                <subplots>
+                                    <subplot>
+                                        <number>1</number>
+                                        <user_x_range_mode>Zoom to fit</user_x_range_mode>
+                                        <user_x_range_min>0.0</user_x_range_min>
+                                        <user_x_range_max>0.0</user_x_range_max>
+                                        <user_y_range_mode>Zoom to fit</user_y_range_mode>
+                                        <user_y_range_min>0.0</user_y_range_min>
+                                        <user_y_range_max>0.0</user_y_range_max>
+                                        <signals>
+                                            
+                                        </signals>
+                                    </subplot>
+                                    <subplot>
+                                        <number>2</number>
+                                        <user_x_range_mode>Zoom to fit</user_x_range_mode>
+                                        <user_x_range_min>0.0</user_x_range_min>
+                                        <user_x_range_max>0.0</user_x_range_max>
+                                        <user_y_range_mode>Zoom to fit</user_y_range_mode>
+                                        <user_y_range_min>0.0</user_y_range_min>
+                                        <user_y_range_max>0.0</user_y_range_max>
+                                        <signals>
+                                            
+                                        </signals>
+                                    </subplot>
+                                    <subplot>
+                                        <number>3</number>
+                                        <user_x_range_mode>Zoom to fit</user_x_range_mode>
+                                        <user_x_range_min>0.0</user_x_range_min>
+                                        <user_x_range_max>0.0</user_x_range_max>
+                                        <user_y_range_mode>Zoom to fit</user_y_range_mode>
+                                        <user_y_range_min>0.0</user_y_range_min>
+                                        <user_y_range_max>0.0</user_y_range_max>
+                                        <signals>
+                                            
+                                        </signals>
+                                    </subplot>
+                                    <subplot>
+                                        <number>4</number>
+                                        <user_x_range_mode>Zoom to fit</user_x_range_mode>
+                                        <user_x_range_min>0.0</user_x_range_min>
+                                        <user_x_range_max>0.0</user_x_range_max>
+                                        <user_y_range_mode>Zoom to fit</user_y_range_mode>
+                                        <user_y_range_min>0.0</user_y_range_min>
+                                        <user_y_range_max>0.0</user_y_range_max>
+                                        <signals>
+                                            
+                                        </signals>
+                                    </subplot>
+                                    <subplot>
+                                        <number>5</number>
+                                        <user_x_range_mode>Zoom to fit</user_x_range_mode>
+                                        <user_x_range_min>0.0</user_x_range_min>
+                                        <user_x_range_max>0.0</user_x_range_max>
+                                        <user_y_range_mode>Zoom to fit</user_y_range_mode>
+                                        <user_y_range_min>0.0</user_y_range_min>
+                                        <user_y_range_max>0.0</user_y_range_max>
+                                        <signals>
+                                            
+                                        </signals>
+                                    </subplot>
+                                    <subplot>
+                                        <number>6</number>
+                                        <user_x_range_mode>Zoom to fit</user_x_range_mode>
+                                        <user_x_range_min>0.0</user_x_range_min>
+                                        <user_x_range_max>0.0</user_x_range_max>
+                                        <user_y_range_mode>Zoom to fit</user_y_range_mode>
+                                        <user_y_range_min>0.0</user_y_range_min>
+                                        <user_y_range_max>0.0</user_y_range_max>
+                                        <signals>
+                                            
+                                        </signals>
+                                    </subplot>
+                                    </subplots>
+                            </plotting_settings>
+                        </capture>
+                        <capture name="P2_Load_Relief">
+                            <time_interval>0.02</time_interval>
+                            <sample_rate>1000000.0</sample_rate>
+                            <background_color>white</background_color>
+                            <layout>Vertical</layout>
+                            <legend>True</legend>
+                            <analog_signals>
+                                <analog>
+                                    <channel>0</channel>
+                                    <name><![CDATA[V_out]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>0</row>
+                                    <viewports>
+                                        <num_viewport>1</num_viewport>
+                                   </viewports>
+                               </analog>
+                                <analog>
+                                    <channel>1</channel>
+                                    <name><![CDATA[V_ref]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>1</row>
+                                    <viewports>
+                                        <num_viewport>1</num_viewport>
+                                   </viewports>
+                               </analog>
+                                <analog>
+                                    <channel>2</channel>
+                                    <name><![CDATA[I_L]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>2</row>
+                                    <viewports>
+                                        <num_viewport>2</num_viewport>
+                                   </viewports>
+                               </analog>
+                                <analog>
+                                    <channel>3</channel>
+                                    <name><![CDATA[I_out]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>3</row>
+                                    <viewports>
+                                        <num_viewport>2</num_viewport>
+                                   </viewports>
+                               </analog>
+                                <analog>
+                                    <channel>4</channel>
+                                    <name><![CDATA[duty_ref]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>4</row>
+                                    <viewports>
+                                        <num_viewport>3</num_viewport>
+                                   </viewports>
+                               </analog>
+                                <analog>
+                                    <channel>5</channel>
+                                    <name><![CDATA[load_step]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_scale>Auto</vertical_scale>
+                                    <vertical_offset>0.0</vertical_offset>
+                                    <coupling>False</coupling>
+                                    <row>5</row>
+                                    <viewports>
+                                        <num_viewport>3</num_viewport>
+                                   </viewports>
+                               </analog>
+                            </analog_signals>
+                            <digital_signals>
+                            </digital_signals>
+                            <virtual_signals>
+                            </virtual_signals>
+                            <trigger>
+                                <device>0</device>
+                                <is_force>False</is_force>
+                                <type>Analog</type>
+                                <source><![CDATA[load_step]]></source>
+                                <edge>Falling edge</edge>
+                                <treshold>0.5</treshold>
                                 <offset>20.0</offset>
                                 <useFirstTrigger>False</useFirstTrigger>
                             </trigger>
@@ -584,7 +1086,7 @@ widgetValue = None
                         <legend>True</legend>
                         <trigger>
                             <type>Analog</type>
-                            <source>k_aplicado</source>
+                            <source>duty_ref</source>
                             <edge>Rising edge</edge>
                             <treshold>0.45</treshold>
                             <offset>20.0</offset>
@@ -605,7 +1107,7 @@ widgetValue = None
                                </analog>
                             <analog>
                                     <channel>1</channel>
-                                    <name><![CDATA[I_out]]></name>
+                                    <name><![CDATA[I_L]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
@@ -617,7 +1119,7 @@ widgetValue = None
                                </analog>
                             <analog>
                                     <channel>2</channel>
-                                    <name><![CDATA[I_x]]></name>
+                                    <name><![CDATA[I_out]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
@@ -629,7 +1131,7 @@ widgetValue = None
                                </analog>
                             <analog>
                                     <channel>3</channel>
-                                    <name><![CDATA[k_aplicado]]></name>
+                                    <name><![CDATA[duty_ref]]></name>
                                     <is_locked>False</is_locked>
                                     <vertical_scale>Auto</vertical_scale>
                                     <vertical_offset>0.0</vertical_offset>
@@ -675,179 +1177,6 @@ widgetValue = None
                     </scope>
                 </widget_settings>
 
-            </component_data>
-        <component_data>
-                <id>774ed10c2c8b4f64aef1f91e907ce1db</id>
-                <name><![CDATA[Voltage Output]]></name>
-                <type>DigitalDisplay</type>
-                <description><![CDATA[]]></description>
-                <data_type>Analog signal</data_type>
-                <code><![CDATA[# HIL API is imported as 'hil'
-# NOTE: Only read functions are available from the HIL API
-
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-# mandatory variable used for storing value that will be displayed
-displayValue = 0.0
-
-]]></code>
-                <signal_name><![CDATA[V_out]]></signal_name>
-                <unit><![CDATA[V]]></unit>
-                <automatic_unit>True</automatic_unit>
-                <decimals><![CDATA[2]]></decimals>
-                <updateRate>500</updateRate>
-                <scaling_factor>1.0</scaling_factor>
-                <widget_settings>
-                    <x>392</x>
-                    <y>304</y>
-                    <width>144</width>
-                    <height>56</height>
-                    <appearance><![CDATA[Flat]]></appearance>
-                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
-                    <is_background><![CDATA[False]]></is_background>
-                    <label><![CDATA[]]></label>
-                    <use_label>False</use_label>
-                    <enabled>True</enabled>
-                </widget_settings>
-                <advance_widget_settings>
-                    <color_range>False</color_range>
-                    <green_range>(0, 0, 0, 0)</green_range>
-                    <orange_range>(0, 0, 0, 0)</orange_range>
-                    <red_range>(0, 0, 0, 0)</red_range>
-                </advance_widget_settings>
-            </component_data>
-        <component_data>
-                <id>e1b1cb41f50f4111825e60facd7783fe</id>
-                <name><![CDATA[Voltage Reference]]></name>
-                <type>DigitalDisplay</type>
-                <description><![CDATA[]]></description>
-                <data_type>Analog signal</data_type>
-                <code><![CDATA[# HIL API is imported as 'hil'
-# NOTE: Only read functions are available from the HIL API
-
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-# mandatory variable used for storing value that will be displayed
-displayValue = 0.0
-
-]]></code>
-                <signal_name><![CDATA[V_ref]]></signal_name>
-                <unit><![CDATA[V]]></unit>
-                <automatic_unit>False</automatic_unit>
-                <decimals><![CDATA[2]]></decimals>
-                <updateRate>500</updateRate>
-                <scaling_factor>1.0</scaling_factor>
-                <widget_settings>
-                    <x>392</x>
-                    <y>232</y>
-                    <width>144</width>
-                    <height>56</height>
-                    <appearance><![CDATA[Flat]]></appearance>
-                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
-                    <is_background><![CDATA[False]]></is_background>
-                    <label><![CDATA[]]></label>
-                    <use_label>False</use_label>
-                    <enabled>True</enabled>
-                </widget_settings>
-                <advance_widget_settings>
-                    <color_range>False</color_range>
-                    <green_range>(0, 0, 0, 0)</green_range>
-                    <orange_range>(0, 0, 0, 0)</orange_range>
-                    <red_range>(0, 0, 0, 0)</red_range>
-                </advance_widget_settings>
-            </component_data>
-        <component_data>
-                <id>27e427907ad74199abe205b9e155a322</id>
-                <name><![CDATA[Reset Test]]></name>
-                <type>Macro</type>
-                <description><![CDATA[]]></description>
-                <on_click_code active="True"><![CDATA[# NOTE: The code specified in this handler will be executed on button click.
-# HIL API is imported as 'hil'
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-hil.set_scada_input_value("start_test", 0)]]></on_click_code>
-                <on_start_code active="True"><![CDATA[# NOTE: The code specified in this handler will be executed on simulation start.
-# NOTE: Variables specified here will be available in other handlers.
-# HIL API is imported as 'hil'
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-hil.set_scada_input_value("start_test", 0)]]></on_start_code>
-                <on_timer_code active="True"><![CDATA[# NOTE: The code specified in this handler will be executed on timer event.
-# HIL API is imported as 'hil'
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-]]></on_timer_code>
-                <run_each>250</run_each>
-                <on_stop_code active="True"><![CDATA[# NOTE: The code specified in this handler will be executed after simulation is stopped.
-# HIL API is imported as 'hil'
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-]]></on_stop_code>
-                <widget_settings>
-                    <x>48</x>
-                    <y>152</y>
-                    <width>176</width>
-                    <height>40</height>
-                    <appearance><![CDATA[Raised]]></appearance>
-                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
-                    <is_background><![CDATA[False]]></is_background>
-                    <label><![CDATA[]]></label>
-                    <use_label>False</use_label>
-                    <enabled>True</enabled>
-                </widget_settings>
-            </component_data>
-        <component_data>
-                <id>d4f5e411140b4338b10330d8e10e3575</id>
-                <name><![CDATA[LED1]]></name>
-                <type>LedDisplay</type>
-                <description><![CDATA[]]></description>
-                <data_type>Digital signal</data_type>
-                <signal_name><![CDATA[start_test_status]]></signal_name>
-                <hil_device>0</hil_device>
-                <led_color>Red</led_color>
-                <code><![CDATA[# HIL API is imported as 'hil'
-# NOTE: Only read functions are available from the HIL API
-
-# SCADA API is imported as 'panel'
-# SCADA API constants are imported as 'api_const'
-# 'WIDGET_HANDLE' constant holds the WidgetHandle object of this widget.
-# This object can be used as an argument in SCADA API functions.
-
-# mandatory variable used for storing LED indicator state
-# True -> On, False -> Off
-displayValue = False
-]]></code>
-                <updateRate>500</updateRate>
-                <widget_settings>
-                    <x>224</x>
-                    <y>152</y>
-                    <width>40</width>
-                    <height>40</height>
-                    <appearance><![CDATA[Raised]]></appearance>
-                    <hierarchy_position><![CDATA[1]]></hierarchy_position>
-                    <is_background><![CDATA[False]]></is_background>
-                    <label><![CDATA[]]></label>
-                    <use_label>True</use_label>
-                    <enabled>True</enabled>
-                </widget_settings>
             </component_data>
         </components>
 </ui_settings>

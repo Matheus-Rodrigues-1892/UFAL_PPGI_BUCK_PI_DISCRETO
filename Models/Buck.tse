@@ -151,15 +151,6 @@ model "Buck" {
             position = 7884, 7872
         ]
 
-        component "core/Scope" Scope1 {
-            selected_signals = "[\'V_out\', \'I_out\', \'I_x\']"
-            signals_data = "{\"plot_settings\": {\"layout\": \"Vertical\", \"background_color\": \"white\", \"legend_visible\": true, \"signals_tooltips_enabled\": true}, \"signals\": {\"V_out\": {\"viewports\": [1], \"type\": \"analog\", \"color\": {\"1\": \"#00CC00\"}, \"display\": {\"1\": \"solid\"}, \"is_manual\": {\"1\": false}}, \"I_out\": {\"viewports\": [2], \"type\": \"analog\", \"color\": {\"2\": \"#FF0000\"}, \"display\": {\"2\": \"solid\"}, \"is_manual\": {\"2\": false}}, \"I_x\": {\"viewports\": [2], \"type\": \"analog\", \"color\": {\"2\": \"#00CC00\"}, \"display\": {\"2\": \"solid\"}, \"is_manual\": {\"2\": false}}}, \"viewports\": {\"1\": {\"log_scale_x\": false, \"log_scale_y\": false, \"y_axis_db\": false}, \"2\": {\"log_scale_x\": false, \"log_scale_y\": false, \"y_axis_db\": false}, \"3\": {\"log_scale_x\": false, \"log_scale_y\": false, \"y_axis_db\": false}, \"4\": {\"log_scale_x\": false, \"log_scale_y\": false, \"y_axis_db\": false}, \"5\": {\"log_scale_x\": false, \"log_scale_y\": false, \"y_axis_db\": false}, \"6\": {\"log_scale_x\": false, \"log_scale_y\": false, \"y_axis_db\": false}}}"
-            user_range_data = "{\"1\": {\"user_x_range_mode\": \"Zoom to fit\", \"user_y_range_mode\": \"Zoom to fit\", \"user_x_range\": [0, 1], \"user_y_range\": [0, 1]}, \"2\": {\"user_x_range_mode\": \"Zoom to fit\", \"user_y_range_mode\": \"Zoom to fit\", \"user_x_range\": [0, 1], \"user_y_range\": [0, 1]}, \"3\": {\"user_x_range_mode\": \"Zoom to fit\", \"user_y_range_mode\": \"Zoom to fit\", \"user_x_range\": [0, 1], \"user_y_range\": [0, 1]}, \"4\": {\"user_x_range_mode\": \"Zoom to fit\", \"user_y_range_mode\": \"Zoom to fit\", \"user_x_range\": [0, 1], \"user_y_range\": [0, 1]}, \"5\": {\"user_x_range_mode\": \"Zoom to fit\", \"user_y_range_mode\": \"Zoom to fit\", \"user_x_range\": [0, 1], \"user_y_range\": [0, 1]}, \"6\": {\"user_x_range_mode\": \"Zoom to fit\", \"user_y_range_mode\": \"Zoom to fit\", \"user_x_range\": [0, 1], \"user_y_range\": [0, 1]}}"
-        }
-        [
-            position = 7760, 8216
-        ]
-
         component "core/Voltage Source" V_in {
             init_const_value = "Vs"
             param_set = ""
@@ -173,14 +164,14 @@ model "Buck" {
             inductance = "L"
         }
         [
-            position = 8788, 8200
+            position = 8748, 8200
         ]
 
         component "core/Capacitor" C {
             capacitance = "C"
         }
         [
-            position = 9012, 8336
+            position = 9044, 8336
             rotation = right
         ]
 
@@ -190,7 +181,7 @@ model "Buck" {
             sig_output = "True"
         }
         [
-            position = 9376, 8292
+            position = 9408, 8292
             rotation = right
         ]
 
@@ -209,14 +200,14 @@ model "Buck" {
         component "core/Current Measurement" I_out {
         }
         [
-            position = 9092, 8200
+            position = 9124, 8200
         ]
 
         component "core/Resistor" ESR {
-            resistance = "0.001"
+            resistance = "R_esr"
         }
         [
-            position = 9012, 8264
+            position = 9044, 8264
             rotation = right
         ]
 
@@ -302,22 +293,24 @@ model "Buck" {
             connect R_load2.n_node Junction52 as Connection215
         }
         [
-            position = 9208, 8292
+            position = 9240, 8292
             size = 80, 64
         ]
 
-        component "core/Current Measurement" I_x {
+        component "core/Current Measurement" I_L {
         }
         [
-            position = 8936, 8200
+            position = 8968, 8200
         ]
 
         component "core/SCADA Input" control_mode {
             execution_rate = "Ts"
+            max = "1"
+            min = "0"
             unit = ""
         }
         [
-            position = 9176, 8468
+            position = 8840, 8476
         ]
 
         component "core/Signal switch" "Signal switch3" {
@@ -330,45 +323,60 @@ model "Buck" {
             arb_defs = "/*Begin code section*/
 double integral;
 /*End code section*/"
-            execution_rate = "Tsw"
+            execution_rate = "Ts"
             init_fnc = "/*Begin code section*/
-integral = 0.4167; // Inicia próximo ao duty nominal (5V / 12V) para partida suave
+// Inicializa a ação integral no ponto de operação nominal (5V / 12V)
+integral = 0.4167;
 /*End code section*/"
-            input_terminals = "real ref;real feedback;"
-            input_terminals_dimensions = "inherit;inherit"
-            input_terminals_feedthrough = "True;True"
-            input_terminals_show_labels = "True;True"
+            input_terminals = "real enable;real ref;real feedback;"
+            input_terminals_dimensions = "inherit;inherit;inherit"
+            input_terminals_feedthrough = "True;True;True"
+            input_terminals_show_labels = "True;True;True"
             output_fnc = "/*Begin code section*/
-// Parâmetros do controlador PI discreto
-const double Ts = 40e-6;
-const double Kp = 0.025;
-const double Ki = 25.0;
-const double u_min = 0.0;
-const double u_max = 0.95;
+// Controlador PI Discreto (Backward Euler, Ts = 40 us / 25 kHz)
+// Prática 2: edite Kp e Ki abaixo conforme o caso de ensaio e recompile.
+//   - P2.1 / P2.2 (Nominal)     : Kp = 0.040, Ki =  60.0
+//   - P2.3 (Conservador / Lento): Kp = 0.015, Ki =  15.0
+//   - P2.4 (Agressivo)          : Kp = 0.060, Ki = 180.0
+// =========================================================================
+const double Ts     = 40.0e-6; // Período de amostragem [s] (25 kHz)
+const double Kp     = 0.040;   // Ganho Proporcional [1/V]
+const double Ki     = 60.0;    // Ganho Integral [1/(V*s)]
+const double u_min  = 0.0;     // Saturação inferior do duty cycle
+const double u_max  = 0.95;    // Saturação superior do duty cycle
+const double Vs_nom = 12.0;    // Tensão nominal de entrada [V] (bumpless)
 
-// 1. Cálculo do erro em Volts
-double erro = ref - feedback;
-
-// 2. Ação proporcional e candidato à ação integral (Backward Euler)
-double P = Kp * erro;
-double integral_cand = integral + (Ki * Ts * erro);
-double u_cand = P + integral_cand;
-
-// 3. Saturação com Anti-Windup (Clamping)
-if (u_cand > u_max) {
-    duty = u_max;
-    // Só integra se o erro ajudar a sair da saturação
-    if (erro < 0.0) {
-        integral = integral_cand;
-    }
-} else if (u_cand < u_min) {
-    duty = u_min;
-    if (erro > 0.0) {
-        integral = integral_cand;
-    }
+// 1. Modo P1 (Malha Aberta, enable == 0): mantém integrador alinhado para
+//    transferência suave (bumpless transfer) ao chavear para P2
+if (enable < 0.5) {
+    integral = ref / Vs_nom;
+    if (integral > u_max) integral = u_max;
+    if (integral < u_min) integral = u_min;
+    duty = integral;
 } else {
-    duty = u_cand;
-    integral = integral_cand;
+    // 2. Modo P2 (Malha Fechada, enable == 1): erro em Volts
+    double erro = ref - feedback;
+
+    // 3. Ação Proporcional + Candidato Integral (Backward Euler)
+    double P_term        = Kp * erro;
+    double integral_cand = integral + (Ki * Ts * erro);
+    double u_cand        = P_term + integral_cand;
+
+    // 4. Saturação com Anti-Windup por Clamping (Integração Condicional)
+    if (u_cand > u_max) {
+        duty = u_max;
+        if (erro < 0.0) {
+            integral = integral_cand;
+        }
+    } else if (u_cand < u_min) {
+        duty = u_min;
+        if (erro > 0.0) {
+            integral = integral_cand;
+        }
+    } else {
+        duty = u_cand;
+        integral = integral_cand;
+    }
 }
 /*End code section*/"
             output_terminals = "real duty;"
@@ -387,31 +395,10 @@ if (u_cand > u_max) {
         component "core/Signal switch" "Signal switch4" {
         }
         [
-            position = 9236, 8808
+            position = 9236, 8800
         ]
 
-        component "core/Rate Transition" "Rate Transition2" {
-            execution_rate = "Tsw"
-        }
-        [
-            position = 8920, 8588
-        ]
-
-        component "core/Rate Transition" "Rate Transition3" {
-            execution_rate = "Ts"
-        }
-        [
-            position = 9148, 8620
-        ]
-
-        component "core/Rate Transition" "Rate Transition4" {
-            execution_rate = "Tsw"
-        }
-        [
-            position = 8920, 8652
-        ]
-
-        component "core/Probe" k_aplicado {
+        component "core/Probe" duty_ref {
         }
         [
             position = 8424, 7984
@@ -421,71 +408,19 @@ if (u_cand > u_max) {
         component "core/Probe" load_step {
         }
         [
-            position = 9264, 7984
+            position = 9296, 7984
             rotation = left
-        ]
-
-        component "core/SCADA Input" start_test {
-            execution_rate = "Ts"
-            unit = ""
-        }
-        [
-            position = 8456, 8608
-        ]
-
-        component "core/Transport Delay" "Transport Delay1" {
-            time_delay = "0.006"
-        }
-        [
-            position = 9168, 8072
-        ]
-
-        component "core/Digital Probe" start_test_status {
-        }
-        [
-            position = 8568, 8540
-        ]
-
-        component "core/SCADA Input" V_initial {
-            execution_rate = "Ts"
-            unit = ""
-        }
-        [
-            position = 8452, 8848
-        ]
-
-        component "core/SCADA Input" V_step {
-            execution_rate = "Ts"
-            unit = ""
-        }
-        [
-            position = 8452, 8784
-        ]
-
-        component "core/Product" Product1 {
-            signs = "*/"
-        }
-        [
-            position = 8800, 8824
-        ]
-
-        component "core/Constant" Vin {
-            execution_rate = "Ts"
-            value = "Vs"
-        }
-        [
-            position = 8708, 8880
         ]
 
         component "core/Probe" V_ref {
         }
         [
-            position = 8688, 8748
+            position = 8928, 8528
             rotation = left
         ]
 
         component "core/Buck" Buck1 {
-            carrier_freq = "25000.0"
+            carrier_freq = "fsw"
             ctrl_src = "Internal modulator"
             d_time = "0"
             fvd_def_method = "LUT"
@@ -500,6 +435,66 @@ if (u_cand > u_max) {
         }
         [
             position = 8340, 8096
+        ]
+
+        component "core/Resistor" R_L {
+            resistance = "R_L"
+        }
+        [
+            position = 8836, 8200
+        ]
+
+        component "core/SCADA Input" duty_init {
+            def_value = "0.4167"
+            execution_rate = "Ts"
+            max = "0.95"
+            min = "0"
+            unit = ""
+        }
+        [
+            position = 8488, 8832
+        ]
+
+        component "core/SCADA Input" duty_step {
+            def_value = "0.5000"
+            execution_rate = "Ts"
+            max = "0.95"
+            min = "0"
+            unit = ""
+        }
+        [
+            position = 8488, 8768
+        ]
+
+        component "core/SCADA Input" trigger_duty {
+            execution_rate = "Ts"
+            max = "1"
+            min = "0"
+            unit = ""
+        }
+        [
+            position = 8488, 8704
+        ]
+
+        component "core/SCADA Input" V_ref_in {
+            def_value = "5"
+            execution_rate = "Ts"
+            max = "12"
+            min = "0"
+            unit = ""
+        }
+        [
+            position = 8840, 8600
+        ]
+
+        component "core/SCADA Input" trigger_load {
+            execution_rate = "Ts"
+            max = "1"
+            min = "0"
+            unit = ""
+        }
+        [
+            position = 9148, 8064
         ]
 
         tag From4 {
@@ -533,7 +528,7 @@ if (u_cand > u_max) {
             direction = in
         }
         [
-            position = 9384, 8808
+            position = 9384, 8800
             hide_name = True
             size = 60, 20
         ]
@@ -545,7 +540,7 @@ if (u_cand > u_max) {
             direction = out
         }
         [
-            position = 8808, 8652
+            position = 8856, 8652
             size = 60, 20
         ]
 
@@ -556,40 +551,7 @@ if (u_cand > u_max) {
             direction = in
         }
         [
-            position = 9464, 8292
-            size = 60, 20
-        ]
-
-        tag Goto7 {
-            value = "start"
-            scope = local
-            kind = sp
-            direction = in
-        }
-        [
-            position = 8568, 8608
-            size = 60, 20
-        ]
-
-        tag From9 {
-            value = "start"
-            scope = local
-            kind = sp
-            direction = out
-        }
-        [
-            position = 9084, 8072
-            size = 60, 20
-        ]
-
-        tag From10 {
-            value = "start"
-            scope = local
-            kind = sp
-            direction = out
-        }
-        [
-            position = 8468, 8708
+            position = 9496, 8292
             size = 60, 20
         ]
 
@@ -605,37 +567,22 @@ if (u_cand > u_max) {
 
         junction Junction44 pe
         [
-            position = 9012, 8392
+            position = 9044, 8392
         ]
 
         junction Junction49 pe
         [
-            position = 9208, 8200
+            position = 9240, 8200
         ]
 
         junction Junction54 pe
         [
-            position = 9012, 8200
+            position = 9044, 8200
         ]
 
         junction Junction55 pe
         [
-            position = 8872, 8200
-        ]
-
-        junction Junction59 sp
-        [
-            position = 9264, 8072
-        ]
-
-        junction Junction60 sp
-        [
-            position = 8504, 8608
-        ]
-
-        junction Junction62 sp
-        [
-            position = 8688, 8816
+            position = 8884, 8200
         ]
 
         junction Junction64 sp
@@ -645,17 +592,22 @@ if (u_cand > u_max) {
 
         junction Junction65 pe
         [
-            position = 9208, 8392
+            position = 9240, 8392
         ]
 
         junction Junction66 sp
         [
-            position = 8744, 8816
+            position = 8928, 8600
         ]
 
-        comment Comment2 START <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN" "http://www.w3.org/TR/REC-html40/strict.dtd"><html><head><meta name="qrichtext" content="1" /><style type="text/css">p, li { white-space: pre-wrap; }</style></head><body style=" font-family:'Arial'; font-size:12pt; font-weight:400; font-style:normal;"><p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"><span style=" font-size:16pt;">Scope component can be found under TyphoonSim category in the core library. </span></p><p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"><span style=" font-size:16pt;">Within it you can select the signals to be visualized,</span></p><p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"><span style=" font-size:16pt;">then press Start Simulation button and observe the results. </span><span style=" font-size:18pt;">  </span>                </p></body></html> ENDCOMMENT 
+        junction Junction67 sp
         [
-            position = 7384, 8020
+            position = 8984, 8476
+        ]
+
+        junction Junction68 sp
+        [
+            position = 9296, 8064
         ]
 
         comment Comment3 START <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN" "http://www.w3.org/TR/REC-html40/strict.dtd"><html><head><meta name="qrichtext" content="1" /><meta charset="utf-8" /><style type="text/css">p, li { white-space: pre-wrap; }hr { height: 1px; border-width: 0; }li.unchecked::marker { content: "\2610"; }li.checked::marker { content: "\2612"; }</style></head><body style=" font-family:'Sans'; font-size:12pt; font-weight:400; font-style:normal;"><p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"><span style=" font-family:'Arial'; font-size:18pt;">Buck converter  </span> </p></body></html> ENDCOMMENT 
@@ -691,56 +643,21 @@ if (u_cand > u_max) {
         connect V_out.p_node Junction49 as Connection200
         connect Junction49 I_out.n_node as Connection201
         [
-            breakpoints = 9196, 8200
+            breakpoints = 9228, 8200
         ]
         connect Junction49 Load.+ as Connection214
         connect I_out.p_node Junction54 as Connection231
         connect Junction54 ESR.p_node as Connection232
         [
-            breakpoints = 9012, 8200
+            breakpoints = 9044, 8200
         ]
-        connect I_x.n_node Junction54 as Connection233
+        connect I_L.n_node Junction54 as Connection233
         connect VL.n_node Junction55 as Connection241
-        connect Junction55 L.n_node as Connection242
-        [
-            breakpoints = 8872, 8200
-        ]
-        connect I_x.p_node Junction55 as Connection243
+        connect I_L.p_node Junction55 as Connection243
         connect "Signal switch4.out" Goto6 as Connection257
-        connect "Rate Transition2.out" "PI Controller.ref" as Connection277
-        connect "PI Controller.duty" "Rate Transition3.in" as Connection279
-        connect "Rate Transition3.out" "Signal switch4.in" as Connection280
-        [
-            breakpoints = 9196, 8620; 9196, 8744
-        ]
-        connect From8 "Rate Transition4.in" as Connection281
-        connect "Rate Transition4.out" "PI Controller.feedback" as Connection282
         connect V_out.out Goto4 as Connection283
-        connect From10 "Signal switch3.in2" as Connection300
-        connect From9 "Transport Delay1.in" as Connection301
-        connect "Transport Delay1.out" Junction59 as Connection303
-        connect Junction59 Load.signal as Connection304
-        connect load_step.in Junction59 as Connection305
-        connect control_mode.out "Signal switch4.in2" as Connection309
-        [
-            breakpoints = 9228, 8468
-        ]
-        connect start_test.out Junction60 as Connection314
-        connect Junction60 Goto7 as Connection315
-        [
-            breakpoints = 8528, 8608
-        ]
-        connect start_test_status.in Junction60 as Connection316
-        connect Vin.out Product1.in1 as Connection329
-        [
-            breakpoints = 8744, 8880; 8744, 8832
-        ]
-        connect V_step.out "Signal switch3.in" as Connection330
-        connect V_initial.out "Signal switch3.in1" as Connection331
-        connect "Signal switch3.out" Junction62 as Connection337
-        connect V_ref.in Junction62 as Connection339
         connect From2 Junction64 as Connection344
-        connect Junction64 k_aplicado.in as Connection345
+        connect Junction64 duty_ref.in as Connection345
         [
             breakpoints = 8424, 8052
         ]
@@ -764,20 +681,45 @@ if (u_cand > u_max) {
         ]
         connect Junction44 Junction65 as Connection362
         [
-            breakpoints = 9200, 8392
+            breakpoints = 9232, 8392
         ]
         connect Junction65 V_out.n_node as Connection363
         [
-            breakpoints = 9376, 8392
+            breakpoints = 9408, 8392
         ]
         connect Load.- Junction65 as Connection364
-        connect Product1.out "Signal switch4.in1" as Connection369
+        connect Junction55 R_L.n_node as Connection373
+        connect R_L.p_node L.n_node as Connection374
+        connect "PI Controller.duty" "Signal switch4.in" as Connection380
+        connect duty_init.out "Signal switch3.in1" as Connection390
+        connect duty_step.out "Signal switch3.in" as Connection391
+        connect trigger_duty.out "Signal switch3.in2" as Connection392
+        connect "Signal switch3.out" "Signal switch4.in1" as Connection395
         [
-            breakpoints = 8856, 8824
+            breakpoints = 8748, 8816
         ]
-        connect Junction62 Junction66 as Connection370
-        connect Junction66 Product1.in as Connection371
-        connect "Rate Transition2.in" Junction66 as Connection372
+        connect From8 "PI Controller.feedback" as Connection399
+        connect V_ref.in Junction66 as Connection405
+        connect Junction66 V_ref_in.out as Connection406
+        connect "PI Controller.ref" Junction66 as Connection407
+        [
+            breakpoints = 8972, 8620; 8972, 8600; 8928, 8600
+        ]
+        connect "Signal switch4.in2" Junction67 as Connection412
+        [
+            breakpoints = 9228, 8476
+        ]
+        connect Junction67 "PI Controller.enable" as Connection413
+        [
+            breakpoints = 8984, 8476; 8984, 8584
+        ]
+        connect control_mode.out Junction67 as Connection414
+        connect load_step.in Junction68 as Connection415
+        connect Junction68 Load.signal as Connection416
+        [
+            breakpoints = 9296, 8072
+        ]
+        connect trigger_load.out Junction68 as Connection417
     }
 
     logically_deleted {
@@ -790,7 +732,6 @@ if (u_cand > u_max) {
         "Limit"
         "PWM Enable"
         "not"
-        "Scope1"
         "From4"
         "Junction16"
         "Connection10"
@@ -859,16 +800,6 @@ if (u_cand > u_max) {
             _tunable = "False"
         }
 
-        "core/Digital Probe" {
-            signal_access = "inherit"
-            override_signal_name = "False"
-            signal_name = ""
-            streaming_en = "False"
-            addr = "0"
-            streaming_er_idx = "0"
-            execution_rate = "inherit"
-        }
-
         "core/Gain" {
             gain = "1"
             multiplication = "Element-wise(K.*u)"
@@ -923,11 +854,6 @@ if (u_cand > u_max) {
             execution_rate = "inherit"
         }
 
-        "core/Product" {
-            signs = "2"
-            execution_rate = "inherit"
-        }
-
         "core/Resistor" {
             resistance = "1"
             param_set = ""
@@ -947,12 +873,6 @@ if (u_cand > u_max) {
             execution_rate = "100e-6"
         }
 
-        "core/Scope" {
-            signals_data = "{}"
-            selected_signals = "[]"
-            user_range_data = "{}"
-        }
-
         "core/Signal switch" {
             criterion = "ctrl > threshold"
             threshold = "0.5"
@@ -961,13 +881,6 @@ if (u_cand > u_max) {
 
         "core/Sum" {
             signs = "2"
-            execution_rate = "inherit"
-        }
-
-        "core/Transport Delay" {
-            time_delay = "0.1"
-            init_value = "0"
-            signal_out_type = "inherit"
             execution_rate = "inherit"
         }
 
@@ -1071,12 +984,6 @@ if (u_cand > u_max) {
             signal_name = ""
         }
 
-        "core/Rate Transition" {
-            init_value = "0.0"
-            execution_rate = "100e-6"
-            _supported_platforms = "[\'generic\']"
-        }
-
         "core/Single Pole Single Throw Contactor" {
             signal_access = "inherit"
             switches_option = "False"
@@ -1132,22 +1039,21 @@ if (u_cand > u_max) {
         # To get the model file path, use 'mdl.get_model_file_path()'
         # To print information to the console, use info()
         
-        Ts = 120e-6
-        Tpwm = 1e-6
-        fsw = 25000
-        Tsw = 40e-6
-        
-        #P = 0.6*0.01
-        #I = 0.6*0.002/0.5/0.0055
-        
-        Vs = 12
-        
-        # R = 10.0 Ohms
-        # L = 145.83 uH
-        # C = 200.00 uF
-        
-        R = 5
+        # Parâmetros elétricos do Conversor Buck 
+        Vs = 12.0
+        Vref_nom = 5.0
+        R = 5.0
         L = 388.89e-6
+        R_L = 0.30
         C = 75.00e-6
+        R_esr = 0.001
+        
+        # Taxas de chaveamento e amostragem
+        fsw = 25000.0
+        Tsw = 1.0 / fsw
+        
+        Ts = Tsw
+        #Ts = 120e-6
+        #Tpwm = 1e-6
     ENDCODE
 }
