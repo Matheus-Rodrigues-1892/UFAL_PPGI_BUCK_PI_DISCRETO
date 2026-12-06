@@ -1,0 +1,117 @@
+{
+    "signals": {
+        "V_out": {
+            "viewports": [
+                1
+            ],
+            "type": "analog",
+            "color": {
+                "1": "#FF0000"
+            },
+            "display": {
+                "1": "solid"
+            },
+            "is_manual": {
+                "1": false
+            }
+        },
+        "I_out": {
+            "viewports": [
+                2
+            ],
+            "type": "analog",
+            "color": {
+                "2": "#FF0000"
+            },
+            "display": {
+                "2": "solid"
+            },
+            "is_manual": {
+                "2": false
+            }
+        },
+        "I_x": {
+            "viewports": [
+                2
+            ],
+            "type": "analog",
+            "color": {
+                "2": "#00CC00"
+            },
+            "display": {
+                "2": "solid"
+            },
+            "is_manual": {
+                "2": false
+            }
+        },
+        "k_aplicado": {
+            "viewports": [
+                3
+            ],
+            "type": "analog",
+            "color": {
+                "3": "#FF0000"
+            },
+            "display": {
+                "3": "solid"
+            },
+            "is_manual": {
+                "3": false
+            }
+        },
+        "load_step": {
+            "viewports": [
+                3
+            ],
+            "type": "analog",
+            "color": {
+                "3": "#00CC00"
+            },
+            "display": {
+                "3": "solid"
+            },
+            "is_manual": {
+                "3": false
+            }
+        }
+    },
+    "viewports": {
+        "1": {
+            "log_scale_x": false,
+            "log_scale_y": false,
+            "y_axis_db": false
+        },
+        "2": {
+            "log_scale_x": false,
+            "log_scale_y": false,
+            "y_axis_db": false
+        },
+        "3": {
+            "log_scale_x": false,
+            "log_scale_y": false,
+            "y_axis_db": false
+        },
+        "4": {
+            "log_scale_x": false,
+            "log_scale_y": false,
+            "y_axis_db": false
+        },
+        "5": {
+            "log_scale_x": false,
+            "log_scale_y": false,
+            "y_axis_db": false
+        },
+        "6": {
+            "log_scale_x": false,
+            "log_scale_y": false,
+            "y_axis_db": false
+        }
+    },
+    "plot_settings": {
+        "layout": "Vertical",
+        "background_color": "white",
+        "legend_visible": true,
+        "signals_tooltips_enabled": true
+    }
+}
