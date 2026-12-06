@@ -11,7 +11,7 @@ Repositório acadêmico desenvolvido no âmbito do **Programa de Pós-Graduaçã
 Produzir um pacote didático completo para execução na licença gratuita do **Typhoon HIL (Virtual HIL)**, estruturado em **duas práticas sobre o mesmo modelo unificado (`Models/Buck.tse`)**:
 
 * **Prática 1 (Malha Aberta):** Caracterização da planta do conversor CC-CC Buck em Modo de Condução Contínua (MCC), avaliando a resposta de $V_{\text{out}}$ a **degraus de razão cíclica ($k$)** e **degraus de carga ($R$)**, além da exportação de dados para identificação caixa-cinza (*grey-box*).
-* **Prática 2 (Malha Fechada):** Projeto e implementação de um **controlador PI discreto em C** (`core/C function`, discretização *Backward Euler*, $T_s = 40\,\mu\text{s}$, com anti-windup por *clamping* e *bumpless transfer*), validado **exclusivamente frente a degraus de carga** ($V_{\text{ref}} = 5.0\,\text{V}$ fixo — *degraus de razão cíclica/referência não entram na Prática 2*).
+* **Prática 2 (Malha Fechada):** Projeto e implementação de um **controlador PI discreto em C** (`core/C function`, discretização *Backward Euler*, $T_s = 40\,\mu\text{s}$, com anti-windup por *clamping* e *bumpless transfer*), validado **frente a degraus de carga** ($V_{\text{ref}} = 5.0\,\text{V}$ fixo).
 
 ### Decisão de Modelagem Documentada (`R_L = 0.30 Ω`)
 O circuito de potência adota os parâmetros nominais $V_s = 12.0\,\text{V}$, $V_{\text{ref}} = 5.0\,\text{V}$, $R_{\text{nom}} = 5.0\,\Omega$, $R_{\text{step}} = 2.5\,\Omega$, $L = 388.89\,\mu\text{H}$, $C = 75.00\,\mu\text{F}$, $R_{\text{esr}} = 1.0\,\text{m}\Omega$ e $f_{\text{sw}} = 25\,\text{kHz}$ ($T_s = T_{\text{sw}} = 40\,\mu\text{s}$), **incluindo explicitamente uma resistência série realista no indutor $R_L = 0.30\,\Omega$ (DCR)**:
@@ -26,14 +26,12 @@ O circuito de potência adota os parâmetros nominais $V_s = 12.0\,\text{V}$, $V
 ## 2. Versão do Software e Pré-requisitos
 
 * **Typhoon HIL Control Center:** versão **2026.3** (execução em **Virtual HIL / VHIL+**, utilizando apenas componentes da biblioteca gratuita `core/` — sem toolboxes pagos).
-* **Sistema Operacional suportado:** Windows 10/11 ou Debian 13 / Ubuntu 24.04.
+* **Sistema Operacional:** Windows 11.
 * **Ambiente Analítico:** Python 3.13 + Jupyter Notebook (dependências em `Analysis/requirements.txt`: `numpy`, `pandas`, `matplotlib`, `scipy`, `jupyterlab`).
 
 ---
 
 ## 3. Estrutura Oficial de Arquivos do Repositório
-
-Padronização oficial com `<Tema> = Buck` (foco nos entregáveis obrigatórios):
 
 ```text
 UFAL_PPGI_BUCK_PI_DISCRETO/
@@ -62,8 +60,6 @@ UFAL_PPGI_BUCK_PI_DISCRETO/
 ---
 
 ## 4. Equipe, Papéis e Divisão de Responsabilidades
-
-A equipe é composta por **5 integrantes**, respeitando integralmente a regra da atividade de que **quem escreve um manual não pode verificá-lo** (Rangel e Pedro redigem; Manoel e Matheus verificam e preenchem os gabaritos):
 
 | Integrante | Papel(éis) | Entregáveis Principais | Status / Foco Atual |
 | :--- | :--- | :--- | :--- |
